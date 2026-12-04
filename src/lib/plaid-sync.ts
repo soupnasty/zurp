@@ -4,6 +4,7 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { eq, and, or, lt, isNull, inArray } from "drizzle-orm";
 import { processTransactionsForConnection } from "@/lib/engine/orchestrator";
+import { keptAccountIds, pickCardAccount } from "@/lib/plaid-accounts";
 import type { RemovedTransaction, Transaction } from "plaid";
 
 export interface SyncResult {
@@ -22,6 +23,10 @@ const SYNC_LOCK_TTL_MS = 5 * 60 * 1000; // 5 minutes
  * creation. Plaid signals data readiness via INITIAL_UPDATE (30 days) and
  * HISTORICAL_UPDATE (full history) webhooks. transactionsSync gracefully
  * returns empty results if called before data is ready (no PRODUCT_NOT_READY).
+ *
+ * An Item covers every account the user shared at the bank. Only the
+ * card account's transactions are stored (see plaid-accounts.ts); the
+ * cursor still tracks the whole Item, so existing cursors stay valid.
  *
  * Uses a DB-level sync lock (syncLockedUntil) to prevent concurrent syncs
  * for the same connection. The lock has a 5-minute TTL to prevent deadlocks.
@@ -83,8 +88,23 @@ export async function triggerSync(connectionId: string): Promise<SyncResult> {
       cursor = response.data.next_cursor;
     }
 
+    // Keep only the card account. Older links stored the first account the
+    // user selected, of any type, so re-derive it from the Item each sync.
+    const { accounts } = (await plaidClient.accountsGet({ access_token: accessToken })).data;
+    const cardAccount = pickCardAccount(accounts, connection.accountId);
+    const kept = keptAccountIds(accounts, connection.accountId);
+    if (cardAccount && cardAccount.account_id !== connection.accountId) {
+      await db
+        .update(schema.plaidConnections)
+        .set({ accountId: cardAccount.account_id, accountMask: cardAccount.mask })
+        .where(eq(schema.plaidConnections.id, connection.id));
+    }
+    const fetched = added.length;
+    added = added.filter((tx) => kept.has(tx.account_id));
+    modified = modified.filter((tx) => kept.has(tx.account_id));
+
     console.log(
-      `[sync] connection=${connectionId} | mode=${connection.lastSyncCursor ? "incremental" : "initial"} | added=${added.length} modified=${modified.length} removed=${removed.length}`
+      `[sync] connection=${connectionId} | mode=${connection.lastSyncCursor ? "incremental" : "initial"} | card accounts=${kept.size}${cardAccount ? "" : " (card not identified)"} | added=${added.length} of ${fetched} modified=${modified.length} removed=${removed.length}`
     );
 
     // Upsert added transactions (batch insert)
@@ -107,6 +127,7 @@ export async function triggerSync(connectionId: string): Promise<SyncResult> {
           added.map((tx) => ({
             id: tx.transaction_id,
             plaidConnectionId: connection.id,
+            accountId: tx.account_id,
             userId: connection.userId,
             date: new Date(tx.date),
             datetime: tx.authorized_datetime

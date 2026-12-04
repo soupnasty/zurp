@@ -191,6 +191,9 @@ export const transactions = pgTable(
     plaidConnectionId: text("plaid_connection_id")
       .notNull()
       .references(() => plaidConnections.id, { onDelete: "cascade" }),
+    // Plaid account the transaction posted to. Sync stores only the card
+    // account's transactions; null on rows synced before that filter.
+    accountId: text("account_id"),
     userId: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
