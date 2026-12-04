@@ -66,7 +66,10 @@ export async function POST(request: Request) {
       },
     });
     for (const profile of profiles) {
-      await recomputeSummaries(userId, profile, profile.plaidConnectionId);
+      // Cards added by hand have no transactions to summarize.
+      if (profile.plaidConnectionId) {
+        await recomputeSummaries(userId, profile, profile.plaidConnectionId);
+      }
     }
 
     return NextResponse.json({ success: true });

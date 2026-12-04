@@ -26,9 +26,11 @@ interface CardYearStepProps {
   annualFee: number;
   /** ISO anniversary detected from the fee charge; null when not found. */
   detectedAt: string | null;
+  /** The card has a bank link, so the fee charge can still be detected later. */
+  linked: boolean;
 }
 
-export function CardYearStep({ cardProfileId, cardName, annualFee, detectedAt }: CardYearStepProps) {
+export function CardYearStep({ cardProfileId, cardName, annualFee, detectedAt, linked }: CardYearStepProps) {
   const detected = detectedAt ? new Date(detectedAt) : null;
   const [step, setStep] = useState<"detected" | "ask" | "done">(detected ? "detected" : "ask");
   const [month, setMonth] = useState(detected ? detected.getUTCMonth() + 1 : 1);
@@ -70,7 +72,7 @@ export function CardYearStep({ cardProfileId, cardName, annualFee, detectedAt }:
             credits that reset on your anniversary and to set your renewal deadline.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/dashboard/verdict" className={primaryBtn} style={gradient}>Looks right</Link>
+            <Link href={`/dashboard?card=${cardProfileId}`} className={primaryBtn} style={gradient}>Looks right</Link>
             <button type="button" className={ghostBtn} onClick={() => setStep("ask")}>That&apos;s not it</button>
           </div>
         </section>
@@ -147,11 +149,13 @@ export function CardYearStep({ cardProfileId, cardName, annualFee, detectedAt }:
           </h1>
           <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">
             {unsure
-              ? "We'll switch to your real card year when we see the fee on a statement. You can also set it any time in Settings."
+              ? linked
+                ? "We'll switch to your real card year when we see the fee on a statement. You can also set it any time in Settings."
+                : "You can set your real card year any time in Settings."
               : "Credits that reset on your anniversary will line up with your statements, and your renewal deadline is set."}
           </p>
           <div>
-            <Link href="/dashboard/verdict" className={primaryBtn} style={gradient}>See your verdict →</Link>
+            <Link href={`/dashboard?card=${cardProfileId}`} className={primaryBtn} style={gradient}>See your benefits →</Link>
           </div>
         </section>
       )}

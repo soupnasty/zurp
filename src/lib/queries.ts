@@ -491,7 +491,7 @@ export async function getPlaidConnectionStatus(userId: string, cardProfileId?: s
         eq(schema.cardProfiles.id, cardProfileId)
       ),
     });
-    if (!cardProfile) return [];
+    if (!cardProfile?.plaidConnectionId) return [];
 
     const connections = await db.query.plaidConnections.findMany({
       where: and(
@@ -538,12 +538,14 @@ export const getCardProfiles = cache(async function getCardProfiles(userId: stri
       issuer: cardDef?.issuer ?? "unknown",
       annualFee: cardDef?.annualFee ?? 0,
       isActive: cp.isActive,
+      // Null for a card added by hand (no bank link).
       connectionId: cp.plaidConnectionId,
       connectionStatus: cp.plaidConnection?.status ?? null,
-      syncStatus: (cp.plaidConnection?.syncStatus ?? "pending") as "pending" | "initial" | "complete",
+      // Nothing to wait for without a link, so it never shows as syncing.
+      syncStatus: (cp.plaidConnection ? cp.plaidConnection.syncStatus : "complete") as "pending" | "initial" | "complete",
       lastSyncedAt: cp.plaidConnection?.lastSyncedAt ?? null,
-      institutionName: cp.plaidConnection.institutionName,
-      accountMask: cp.plaidConnection.accountMask,
+      institutionName: cp.plaidConnection?.institutionName ?? null,
+      accountMask: cp.plaidConnection?.accountMask ?? null,
       createdAt: cp.createdAt,
       anniversaryDate: cp.anniversaryDate,
       anniversarySource: cp.anniversarySource,

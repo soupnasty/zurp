@@ -27,7 +27,8 @@ export async function getConnectionAlerts(
       ),
     });
     if (cardProfile) {
-      connectionIds = [cardProfile.plaidConnectionId];
+      // A card added by hand has no connection to report on.
+      connectionIds = cardProfile.plaidConnectionId ? [cardProfile.plaidConnectionId] : [];
     }
   }
 

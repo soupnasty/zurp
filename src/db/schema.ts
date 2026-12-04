@@ -160,8 +160,9 @@ export const cardProfiles = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    // Null for a card added by hand: benefits and deadlines work without a
+    // bank link; only transaction-based features need one.
     plaidConnectionId: text("plaid_connection_id")
-      .notNull()
       .references(() => plaidConnections.id, { onDelete: "cascade" }),
     cardType: text("card_type").notNull(), // e.g. "chase_sapphire_reserve"
     cardLabel: text("card_label"), // optional user-defined label

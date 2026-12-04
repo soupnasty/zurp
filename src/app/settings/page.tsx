@@ -140,6 +140,19 @@ export default async function SettingsPage() {
                           <span>&middot;&middot;&middot;&middot; {cp.accountMask}</span>
                         </>
                       )}
+                      {!cp.connectionId && (
+                        <>
+                          <span>&middot;</span>
+                          <span>Not linked</span>
+                          <span>&middot;</span>
+                          <Link
+                            href="/onboarding?link=1"
+                            className="text-[var(--color-accent-cyan)] transition-colors hover:text-[var(--text-primary)]"
+                          >
+                            Link bank
+                          </Link>
+                        </>
+                      )}
                       <span>&middot;</span>
                       <span>
                         {cp.annualFee > 0 ? `$${cp.annualFee}/yr` : "$0 fee"}

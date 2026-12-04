@@ -10,7 +10,7 @@ import { filterTransactions, summarizeSpending } from "./spending";
 
 const INSTRUCTIONS = `zurp tracks the benefits on the user's premium credit cards: statement credits, memberships, and how much of each has been used. Every tool is read-only.
 
-Used amounts come from card transactions synced through Plaid and matched to credits. A purchase from the last few days may not be counted yet, and a credit whose tracking is "manual" only changes when the user marks it used in zurp. Each card reports when its transactions last synced and the date its benefit terms were last verified against the issuer; say so when either is old.
+Used amounts come from card transactions synced through Plaid and matched to credits. A purchase from the last few days may not be counted yet, and a credit whose tracking is "manual" only changes when the user marks it used in zurp. Each card reports when its transactions last synced and the date its benefit terms were last verified against the issuer; say so when either is old. A card whose transactions.connection is "not_linked" was added by hand: it has no transactions, and its used amounts are only what the user marked in zurp.
 
 Transactions are posted purchases only: pending ones, card payments, transfers and annual fees are left out. They come from every account under the linked bank login, so they can include purchases made on another account at that bank. Amounts are positive for purchases and negative for refunds and statement credits.`;
 

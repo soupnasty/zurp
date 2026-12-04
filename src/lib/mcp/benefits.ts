@@ -43,7 +43,7 @@ export interface BenefitStatus {
   daysLeft: number | null;
   /** `not_confirmed`: the issuer requires enrollment and zurp has no sign it happened. */
   enrollment: "not_needed" | "confirmed" | "not_confirmed";
-  /** `manual`: zurp cannot see use in transactions; the user marks it. */
+  /** `manual`: zurp cannot see use in transactions (or the card has no bank link); the user marks it. */
   tracking: "automatic" | "manual";
   /** The user marked this benefit "not for me". */
   notForMe: boolean;
@@ -57,6 +57,8 @@ export interface BenefitInputs {
   hiddenIds: Set<string>;
   /** Credits the user turned on or has used; memberships the user activated. */
   enrolledIds: Set<string>;
+  /** The card has a bank link, so transactions can show use. */
+  linked: boolean;
 }
 
 /**
@@ -87,7 +89,7 @@ export function buildBenefitStatuses(
       value: b.creditAmount,
       per: PER[b.cycle],
       enrollment: !b.requiresActivation ? "not_needed" : enrolled ? "confirmed" : "not_confirmed",
-      tracking: b.autoMatchable ? "automatic" : "manual",
+      tracking: inputs.linked && b.autoMatchable ? "automatic" : "manual",
       notForMe: inputs.hiddenIds.has(b.id),
       benefitEnds: b.sunsetDate,
       description: b.description,

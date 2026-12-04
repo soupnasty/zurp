@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CardSelection } from "./CardSelection";
 import { PlaidLinkButton } from "@/components/PlaidLink";
 import { createCardProfile } from "../actions";
+import { addManualCard } from "@/lib/actions";
 
 interface Card {
   id: string;
@@ -21,16 +22,42 @@ interface DetectedCard {
 interface OnboardingWizardProps {
   userId: string;
   cards: Card[];
+  /** Open the bank link straight away (from "Link bank" in Settings). */
+  startWithLink?: boolean;
 }
 
-export function OnboardingWizard({ userId, cards }: OnboardingWizardProps) {
+const panel =
+  "rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-secondary)] p-6";
+const textButton =
+  "min-h-[44px] text-sm font-medium text-[var(--color-accent-cyan)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-60";
+
+/**
+ * Adding a card. The default is to pick it from the list: benefits and
+ * deadlines need no bank login. Linking the bank is the optional path,
+ * for credits tracked from transactions.
+ */
+export function OnboardingWizard({ userId, cards, startWithLink = false }: OnboardingWizardProps) {
+  const [mode, setMode] = useState<"pick" | "link">(startWithLink ? "link" : "pick");
   const [connectionId, setConnectionId] = useState<string | null>(null);
   const [showCardFallback, setShowCardFallback] = useState(false);
-  const [plaidDismissed, setPlaidDismissed] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const syncAndRedirect = (connId: string, cardType: string) => {
     window.location.href = `/onboarding/processing?connectionId=${encodeURIComponent(connId)}&cardType=${encodeURIComponent(cardType)}`;
+  };
+
+  const handleManualSelect = async (cardId: string) => {
+    if (saving) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const { cardProfileId } = await addManualCard(cardId);
+      window.location.href = `/onboarding/card-year?card=${encodeURIComponent(cardProfileId)}`;
+    } catch {
+      setError("Failed to add card. Please try again.");
+      setSaving(false);
+    }
   };
 
   const handlePlaidSuccess = async (result: {
@@ -48,7 +75,7 @@ export function OnboardingWizard({ userId, cards }: OnboardingWizardProps) {
     }
   };
 
-  const handleCardSelect = async (cardId: string) => {
+  const handleLinkedSelect = async (cardId: string) => {
     if (!connectionId) return;
     setError(null);
 
@@ -60,30 +87,37 @@ export function OnboardingWizard({ userId, cards }: OnboardingWizardProps) {
     }
   };
 
-  const handlePlaidExit = () => {
-    // If user dismissed Plaid without linking, show a visible button
-    if (!connectionId) {
-      setPlaidDismissed(true);
-    }
-  };
+  const errorLine = error && (
+    <p className="mt-4 text-sm text-[var(--color-danger)]">{error}</p>
+  );
 
-  // PlaidLink auto-opens on mount. Show nothing until the user dismisses
-  // Plaid (card selection fallback) — the page is just a plain dark bg.
+  if (mode === "pick") {
+    return (
+      <div className="flex flex-col gap-4">
+        <div className={panel}>
+          <CardSelection cards={cards} onSelect={handleManualSelect} detectedCardId={null} />
+          {errorLine}
+        </div>
+        <div className="flex flex-col items-start gap-1 px-1">
+          <p className="text-sm text-[var(--text-secondary)]">
+            No bank login needed. You mark credits as you use them.
+          </p>
+          <button onClick={() => { setError(null); setMode("link"); }} disabled={saving} className={textButton}>
+            Or link your card through your bank to track credits automatically
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Link mode: PlaidLink auto-opens on mount. The card list shows only if
+  // the linked account's card could not be identified.
   return (
     <div className="flex flex-col">
       {showCardFallback ? (
-        <div className="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-secondary)] p-6">
-          <CardSelection
-            cards={cards}
-            onSelect={handleCardSelect}
-            detectedCardId={null}
-          />
-
-          {error && (
-            <p className="mt-4 text-sm text-[var(--color-danger)]">
-              {error}
-            </p>
-          )}
+        <div className={panel}>
+          <CardSelection cards={cards} onSelect={handleLinkedSelect} detectedCardId={null} />
+          {errorLine}
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center gap-4 py-16">
@@ -91,12 +125,12 @@ export function OnboardingWizard({ userId, cards }: OnboardingWizardProps) {
             userId={userId}
             onSuccess={handlePlaidSuccess}
             onError={setError}
-            onExit={handlePlaidExit}
           />
-          {error && (
-            <p className="mt-2 text-sm text-[var(--color-danger)]">
-              {error}
-            </p>
+          {error && <p className="mt-2 text-sm text-[var(--color-danger)]">{error}</p>}
+          {!connectionId && (
+            <button onClick={() => { setError(null); setMode("pick"); }} className={textButton}>
+              Add a card without linking
+            </button>
           )}
         </div>
       )}

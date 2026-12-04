@@ -33,6 +33,7 @@ const inputs = (o: Partial<BenefitInputs> = {}): BenefitInputs => ({
   usage: [],
   hiddenIds: new Set(),
   enrolledIds: new Set(),
+  linked: true,
   ...o,
 });
 
@@ -120,6 +121,13 @@ describe("buildBenefitStatuses", () => {
       { hiddenIds: new Set(["clear"]) }
     );
     expect(row).toMatchObject({ enrollment: "not_confirmed", tracking: "manual", notForMe: true });
+  });
+
+  it("treats every benefit on an unlinked card as tracked by hand", () => {
+    const [linked] = build([benefit({ id: "uber" })]);
+    const [unlinked] = build([benefit({ id: "uber" })], { linked: false });
+    expect(linked.tracking).toBe("automatic");
+    expect(unlinked.tracking).toBe("manual");
   });
 });
 

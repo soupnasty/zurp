@@ -153,6 +153,9 @@ export async function getRewardsView(
     const off = memberPrefs.some((p) => p?.reminderMode === "off");
     return {
       ...u,
+      // Without a bank link nothing is matched automatically: the user
+      // marks every credit, so each row must offer "I used it".
+      autoMatchable: u.autoMatchable && profile.plaidConnectionId !== null,
       thisCycleEnd: u.thisCycleEnd?.toISOString() ?? null,
       benefitIds: members.map((b) => b.id),
       redeemedBenefitIds: members.filter((b) => redeemedThisPeriod(b.id)).map((b) => b.id),

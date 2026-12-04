@@ -17,7 +17,10 @@ export interface CardBenefits {
   annualFee: number;
   lastFour: string | null;
   cardYear: { start: string; end: string; estimated: boolean };
-  /** How fresh the used amounts are: they come from synced transactions. */
+  /**
+   * How fresh the used amounts are. `not_linked`: the card was added by
+   * hand, so there are no transactions and use is only what the user marked.
+   */
   transactions: { connection: string; lastSynced: string | null };
   /** Date the card's benefit terms were last checked against the issuer. */
   termsVerified: string | null;
@@ -54,17 +57,18 @@ export async function loadCards(userId: string, now: Date = new Date()): Promise
         name: p.cardLabel ?? cardDef.name,
         issuer: cardDef.issuer,
         annualFee: cardDef.annualFee,
-        lastFour: p.plaidConnection.accountMask,
+        lastFour: p.plaidConnection?.accountMask ?? null,
         cardYear: { start: day(cardYear.start), end: day(cardYear.end), estimated: cardYear.estimated },
         transactions: {
-          connection: p.plaidConnection.status,
-          lastSynced: p.plaidConnection.lastSyncedAt?.toISOString() ?? null,
+          connection: p.plaidConnection?.status ?? "not_linked",
+          lastSynced: p.plaidConnection?.lastSyncedAt?.toISOString() ?? null,
         },
         termsVerified: cardDef.lastVerifiedAt ?? null,
         benefits: buildBenefitStatuses(
           cardDef.benefits,
           {
             usage: cardUsage,
+            linked: p.plaidConnection !== null,
             hiddenIds: new Set(cardPrefs.filter((x) => x.hidden).map((x) => x.benefitId)),
             // On if the user said so, or if it has ever paid out (the Rewards page rule).
             enrolledIds: new Set([
@@ -87,7 +91,7 @@ export async function loadCards(userId: string, now: Date = new Date()): Promise
  * Posted spending transactions from `start` up to (not including) `end`,
  * newest first. Leaves out pending rows, annual fees, and money movement
  * (payments, transfers, income). Returns null when `cardId` is not one of
- * the user's active cards.
+ * the user's active cards. A card added by hand has none.
  */
 export async function loadTransactions(
   userId: string,
@@ -99,12 +103,13 @@ export async function loadTransactions(
   });
   const card = cardId ? profiles.find((p) => p.id === cardId) : undefined;
   if (cardId && !card) return null;
+  if (card && !card.plaidConnectionId) return [];
 
   const cardName = new Map<string, string>();
   const benefitName = new Map<string, string>();
   for (const p of profiles) {
     const cardDef = getCardDefinition(p.cardType);
-    cardName.set(p.plaidConnectionId, p.cardLabel ?? cardDef?.name ?? p.cardType);
+    if (p.plaidConnectionId) cardName.set(p.plaidConnectionId, p.cardLabel ?? cardDef?.name ?? p.cardType);
     for (const b of cardDef?.benefits ?? []) benefitName.set(b.id, b.name);
   }
 
@@ -117,7 +122,7 @@ export async function loadTransactions(
       eq(t.pending, false),
       eq(t.isAnnualFee, false),
       or(isNull(t.plaidCategoryPrimary), notInArray(t.plaidCategoryPrimary, NOT_SPENDING)),
-      card ? eq(t.plaidConnectionId, card.plaidConnectionId) : undefined
+      card?.plaidConnectionId ? eq(t.plaidConnectionId, card.plaidConnectionId) : undefined
     ),
     orderBy: desc(t.date),
     with: { matches: { with: { benefitUsage: { columns: { benefitId: true } } } } },

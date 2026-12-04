@@ -4,6 +4,7 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { requireAuth } from "@/lib/auth-helpers";
+import { attachOrCreateCardProfile } from "@/lib/card-profiles";
 import { initializeBenefitUsage } from "@/lib/engine/orchestrator";
 import { computeComparison } from "@/lib/points";
 import { getAllEarnConfigs } from "@/lib/points/earn-configs";
@@ -17,18 +18,7 @@ export async function createCardProfile(
 ) {
   const user = await requireAuth();
 
-  const [cardProfile] = await db
-    .insert(schema.cardProfiles)
-    .values({
-      userId: user.id!,
-      plaidConnectionId: connectionId,
-      cardType,
-      isActive: true,
-      anniversarySource: "pending",
-    })
-    .returning();
-
-  return cardProfile;
+  return attachOrCreateCardProfile(user.id!, connectionId, cardType);
 }
 
 export async function setAnniversaryDate(

@@ -4,6 +4,7 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { eq, and } from "drizzle-orm";
 import { getCardDefinition } from "@/lib/cards";
+import { findCardProfileForBenefit } from "@/lib/card-profiles";
 import { generateAndPersistInsights } from "@/lib/insights/orchestrator";
 
 export async function POST(request: Request) {
@@ -50,13 +51,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // Get user's active card profile
-    const cardProfile = await db.query.cardProfiles.findFirst({
-      where: and(
-        eq(schema.cardProfiles.userId, session.user.id),
-        eq(schema.cardProfiles.isActive, true)
-      ),
-    });
+    // The user's card that carries this benefit (they may hold several)
+    const cardProfile = await findCardProfileForBenefit(session.user.id, benefitId);
 
     if (!cardProfile) {
       return NextResponse.json(

@@ -99,7 +99,7 @@ export async function getMatcherTransactionsForProfile(
     where: eq(schema.cardProfiles.id, cardProfileId),
     columns: { plaidConnectionId: true },
   });
-  if (!cardProfile) return [];
+  if (!cardProfile?.plaidConnectionId) return [];
 
   const txs = await db.query.transactions.findMany({
     where: and(
