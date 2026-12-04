@@ -101,7 +101,7 @@ export const PERK_SECTIONS: PerkSection[] = [
         label: "DoorDash",
         tracked: true,
         cards: {
-          chase_sapphire_reserve: { value: "$300", detail: "$5 restaurant + 2x$10 non-restaurant/mo" },
+          chase_sapphire_reserve: { value: "$420", detail: "$15 any order + 2x$10 non-restaurant/mo" },
           amex_platinum: { value: null },
           amex_gold: { value: null },
           amex_blue_cash_preferred: { value: null },
@@ -390,7 +390,7 @@ export const PERK_SECTIONS: PerkSection[] = [
         tracked: true,
         isTotalRow: true,
         cards: {
-          chase_sapphire_reserve: { value: "$2,060" },
+          chase_sapphire_reserve: { value: "$2,180" },
           amex_platinum: { value: "$2,760", detail: "Saks ended 7/2026; CLEAR now $219", isBest: true },
           amex_gold: { value: "$424" },
           amex_blue_cash_preferred: { value: "$120", detail: "Disney streaming ($10/mo)" },
