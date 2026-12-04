@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { plaidClient } from "@/lib/plaid";
-import { CountryCode, Products } from "plaid";
+import { CountryCode, CreditAccountSubtype, Products } from "plaid";
 import { auth } from "@/lib/auth";
 import { decrypt } from "@/lib/encryption";
 import { db } from "@/db";
@@ -59,6 +59,8 @@ export async function POST(request: Request) {
       client_name: "zurp",
       products: [Products.Transactions],
       transactions: { days_requested: 365 },
+      // zurp tracks credit cards: don't ask for, or receive, other accounts.
+      account_filters: { credit: { account_subtypes: [CreditAccountSubtype.CreditCard] } },
       country_codes: [CountryCode.Us],
       language: "en",
       webhook,
