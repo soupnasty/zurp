@@ -8,7 +8,7 @@ const b = (input: BenefitInput) => defineBenefit(CARD_ID, input);
 
 const doordashDetails: BenefitDetails = {
   description:
-    "Up to $25/month in DoorDash promos: one $5 promo on a restaurant order and two $10 promos on non-restaurant orders (grocery, convenience, retail). If the full promo value isn't used on a single order, the remaining value is forfeited for that promo. Requires DashPass membership (included separately with your Sapphire Reserve).",
+    "Up to $35/month in DoorDash promos: one $15 promo on any qualifying order and two $10 promos on non-restaurant orders (grocery, convenience, retail), each on a separate order. Available through 12/31/2029. If the full promo value isn't used on a single order, the remaining value is forfeited for that promo. Requires DashPass membership (included separately with your Sapphire Reserve).",
   howToUse: [
     "Download or open the DoorDash app",
     "Add your Sapphire Reserve as the default payment method",
@@ -25,7 +25,7 @@ const doordashDetails: BenefitDetails = {
 
 const dashPassDetails: BenefitDetails = {
   description:
-    "Complimentary DashPass membership ($0 delivery fees, reduced service fees on eligible orders) through DoorDash. DashPass normally costs $9.99/month \u2014 this benefit waives the fee entirely. Covers the primary cardmember only.",
+    "Complimentary DashPass membership ($0 delivery fees, reduced service fees on eligible orders) through DoorDash. DashPass normally costs $9.99/month \u2014 this benefit waives the fee entirely. Activate by 12/31/2029; it then runs until 12/31/2029 or for 12 months, whichever is longer. The primary cardmember and authorized users can each activate.",
   howToUse: [
     "Download or open the DoorDash app",
     "Add your Sapphire Reserve as the default payment method",
@@ -57,9 +57,9 @@ const editHotelDetails: BenefitDetails = {
 
 const exclusiveTablesDetails: BenefitDetails = {
   description:
-    "Up to $150 per half-year ($300 annual total) in statement credits when dining at restaurants participating in the Sapphire Reserve Exclusive Tables program. The credit is split into two semi-annual periods: up to $150 from January through June, and up to $150 from July through December. The program provides primetime reservations at 275+ curated restaurants in major U.S. cities through the Visa Dining Collection on OpenTable.",
+    "Up to $150 per half-year ($300 annual total) in statement credits when dining at restaurants participating in the Sapphire Reserve Exclusive Tables program. The credit is split into two semi-annual periods: up to $150 from January through June, and up to $150 from July through December. The program provides primetime reservations at 400+ curated restaurants in major U.S. cities through the Visa Dining Collection on OpenTable.",
   howToUse: [
-    "Visit the OpenTable Chase Dining page and add your Sapphire Reserve card to your OpenTable account",
+    "Optional: add your Sapphire Reserve to your OpenTable account for Exclusive Tables reservation access",
     "Browse participating restaurants by city",
     "Dine at any participating restaurant and pay with your Sapphire Reserve",
     "The statement credit posts automatically \u2014 you do NOT need to book through OpenTable to earn the credit, just pay with your CSR at a participating restaurant",
@@ -90,7 +90,7 @@ const stubhubDetails: BenefitDetails = {
 
 const appleTvDetails: BenefitDetails = {
   description:
-    "Complimentary individual Apple TV+ subscription through June 22, 2027. This is a direct subscription waiver (not a statement credit) \u2014 once activated, Apple won't charge you. If you have an existing paid subscription, it will be automatically suspended. Does not cover Apple One bundles.",
+    "Complimentary individual Apple TV subscription for at least 12 months from activation; activate by June 22, 2027. Primary cardmember only. This is a direct subscription waiver (not a statement credit) \u2014 once activated, Apple won't charge you. If you have an existing paid subscription, it will be automatically suspended. Apple One subscribers get a discount on the bundle instead.",
   howToUse: [
     "Open the Chase Mobile app or log in to chase.com",
     "Go to Benefits & Travel \u2192 Card Benefits",
@@ -106,7 +106,7 @@ const appleTvDetails: BenefitDetails = {
 
 const appleMusicDetails: BenefitDetails = {
   description:
-    "Complimentary individual Apple Music subscription through June 22, 2027. This is a direct subscription waiver (not a statement credit) \u2014 once activated, Apple won't charge you. If you have an existing paid subscription, it will be automatically suspended. Only covers the individual plan, not family or Apple One bundles.",
+    "Complimentary individual Apple Music subscription for at least 12 months from activation; activate by June 22, 2027. Primary cardmember only. This is a direct subscription waiver (not a statement credit) \u2014 once activated, Apple won't charge you. If you have an existing paid subscription, it will be automatically suspended. Only covers the individual plan, not family or Apple One bundles.",
   howToUse: [
     "Open the Chase Mobile app or log in to chase.com",
     "Go to Benefits & Travel \u2192 Card Benefits",
@@ -131,7 +131,7 @@ export const chaseSapphireReserve: CardDefinition = {
   feeDescriptor: "annual membership fee",
   imageUrl: null,
   isActive: true,
-  lastVerifiedAt: "2026-08-13",
+  lastVerifiedAt: "2026-12-03",
   benefits: [
     // ── Travel Credit ($300/anniversary year) ──
     b({
@@ -205,7 +205,7 @@ export const chaseSapphireReserve: CardDefinition = {
       merchantPatterns: ["ihg", "montage", "pendry", "omni hotel", "virgin hotel", "minor hotel", "pan pacific"],
       autoMatchable: false, requiresActivation: false, priority: 6,
       description: "Up to $250 in statement credits for prepaid hotel stays at select Chase Travel partner hotels (2026 only).",
-      notes: "Eligible chains: IHG, Montage, Pendry, Omni, Virgin Hotels, Minor Hotels, Pan Pacific. 2-night minimum. Booked through Chase Travel only. One-time credit expires Dec 31, 2026.",
+      notes: "Eligible chains: IHG, Montage, Pendry, Omni, Virgin Hotels, Minor Hotels, Pan Pacific. 2-night minimum. Booked through Chase Travel only. One-time credit: the prepaid booking must be made by Dec 31, 2026 (the stay itself can be in 2027). Not renewed for 2027.",
       sunsetDate: "2026-12-31",
       lifestyleKey: "hotel_portal",
       details: {
@@ -229,8 +229,8 @@ export const chaseSapphireReserve: CardDefinition = {
       name: "Exclusive Tables Credit", icon: "UtensilsCrossed",
       category: "dining", type: "credit", creditAmount: 150,
       merchantPatterns: ["exclusive tables", "chase dining"],
-      autoMatchable: false, requiresActivation: true, priority: 10,
-      notes: "Must book through Chase Exclusive Tables program.",
+      autoMatchable: false, requiresActivation: false, priority: 10,
+      notes: "Automatic when you pay with the card at a participating Exclusive Tables restaurant. Adding the card on OpenTable is only needed for reservation access.",
       lifestyleKey: "fine_dining",
       details: exclusiveTablesDetails,
     }, [
@@ -252,17 +252,18 @@ export const chaseSapphireReserve: CardDefinition = {
       { id: "csr_stubhub_h2", cycle: "biannual_h2", description: "Up to $150 in statement credits for StubHub purchases (Jul-Dec).", notes: "Must activate benefit first. Purchases on stubhub.com or app." },
     ]),
 
-    // ── DoorDash (3 sub-credits, displayed as one $25/month group) ──
+    // ── DoorDash (3 sub-credits, displayed as one $35/month group) ──
+    // The first promo was $5 on restaurant orders until 10/1/2026; the id is kept for usage history.
     b({
       id: "csr_doordash_restaurant",
-      name: "DoorDash Restaurant Promo", icon: "Bike",
-      category: "dining", type: "credit", creditAmount: 5, cycle: "monthly",
+      name: "DoorDash $15 Promo", icon: "Bike",
+      category: "dining", type: "credit", creditAmount: 15, cycle: "monthly",
       merchantPatterns: ["doordash"],
       autoMatchable: true, requiresActivation: true, priority: 20,
-      description: "$5/month restaurant credit on DoorDash. Use-it-or-lose-it.",
-      notes: "Applied at checkout on restaurant orders. If full value is not used on a single order, remaining is forfeited.",
+      description: "$15/month promo on any qualifying DoorDash order. Use-it-or-lose-it.",
+      notes: "Applied at checkout on one order per month. If full value is not used on a single order, remaining is forfeited. Was $5 on restaurant orders before 10/1/2026.",
       carriesOver: false,
-      sunsetDate: "2027-12-31",
+      sunsetDate: "2029-12-31",
       lifestyleKey: "doordash",
       displayGroup: "csr_doordash", displayGroupName: "DoorDash Credits", displayGroupIcon: "Bike",
       details: doordashDetails,
@@ -275,7 +276,7 @@ export const chaseSapphireReserve: CardDefinition = {
       autoMatchable: true, requiresActivation: true, priority: 21,
       description: "$10/month non-restaurant credit on DoorDash (grocery, convenience, retail).",
       notes: "Use-it-or-lose-it. Grocery, convenience, retail orders.",
-      sunsetDate: "2027-12-31",
+      sunsetDate: "2029-12-31",
       lifestyleKey: "doordash",
       displayGroup: "csr_doordash", displayGroupName: "DoorDash Credits", displayGroupIcon: "Bike",
       details: doordashDetails,
@@ -288,7 +289,7 @@ export const chaseSapphireReserve: CardDefinition = {
       autoMatchable: true, requiresActivation: true, priority: 22,
       description: "Second $10/month non-restaurant credit on DoorDash.",
       notes: "Same rules as Non-Restaurant Promo 1.",
-      sunsetDate: "2027-12-31",
+      sunsetDate: "2029-12-31",
       lifestyleKey: "doordash",
       displayGroup: "csr_doordash", displayGroupName: "DoorDash Credits", displayGroupIcon: "Bike",
       details: doordashDetails,
@@ -327,8 +328,8 @@ export const chaseSapphireReserve: CardDefinition = {
       category: "fitness", type: "credit", creditAmount: 10, cycle: "monthly",
       merchantPatterns: ["peloton"],
       autoMatchable: true, requiresActivation: true, priority: 20,
-      description: "Up to $10/month credit for Peloton membership or equipment.",
-      notes: "Must activate benefit. Applies to Peloton App or All-Access.",
+      description: "Up to $10/month credit for Peloton memberships (not equipment).",
+      notes: "Must activate benefit. Applies to All-Access, Rental, App+, App One, Guide or Strength+ memberships.",
       sunsetDate: "2027-12-31",
       lifestyleKey: "peloton",
       details: {
@@ -379,11 +380,13 @@ export const chaseSapphireReserve: CardDefinition = {
     b({
       id: "csr_apple_tv",
       name: "Apple TV+", icon: "Tv",
-      category: "entertainment", type: "subscription", creditAmount: 12.99, cycle: "subscription",
+      category: "entertainment", type: "subscription", creditAmount: 14.99, cycle: "subscription",
       merchantPatterns: ["apple.com/bill", "apple tv"],
       autoMatchable: true, requiresActivation: true, priority: 50,
       description: "Complimentary Apple TV+ subscription.",
-      notes: "Must activate through Chase benefits portal.",
+      // sunsetDate is the activate-by deadline. Once activated the subscription
+      // runs at least 12 months, so it can outlast this date.
+      notes: "Must activate through Chase benefits portal by June 22, 2027.",
       sunsetDate: "2027-06-22",
       lifestyleKey: "apple_tv",
       details: appleTvDetails,
@@ -393,11 +396,13 @@ export const chaseSapphireReserve: CardDefinition = {
     b({
       id: "csr_apple_music",
       name: "Apple Music", icon: "Music",
-      category: "entertainment", type: "subscription", creditAmount: 10.99, cycle: "subscription",
+      category: "entertainment", type: "subscription", creditAmount: 11.99, cycle: "subscription",
       merchantPatterns: ["apple.com/bill", "apple music"],
       autoMatchable: true, requiresActivation: true, priority: 50,
       description: "Complimentary Apple Music subscription (Individual plan).",
-      notes: "Must activate through Chase benefits portal.",
+      // sunsetDate is the activate-by deadline. Once activated the subscription
+      // runs at least 12 months, so it can outlast this date.
+      notes: "Must activate through Chase benefits portal by June 22, 2027.",
       sunsetDate: "2027-06-22",
       lifestyleKey: "apple_music",
       details: appleMusicDetails,
@@ -411,8 +416,8 @@ export const chaseSapphireReserve: CardDefinition = {
       merchantPatterns: ["doordash", "dashpass"],
       autoMatchable: true, requiresActivation: true, priority: 50,
       description: "Complimentary DashPass membership for free delivery on DoorDash.",
-      notes: "Must activate through DoorDash.",
-      sunsetDate: "2027-12-31",
+      notes: "Must activate through DoorDash by 12/31/2029.",
+      sunsetDate: "2029-12-31",
       lifestyleKey: "doordash",
       details: dashPassDetails,
     }),

@@ -3,14 +3,21 @@ export const dynamic = "force-dynamic";
 import { requireAuth } from "@/lib/auth-helpers";
 import { getPlaidConnectionStatus, getCardProfiles } from "@/lib/queries";
 import { getAllCardDefinitions } from "@/lib/cards";
+import { getApiTokenInfo } from "@/lib/mcp/tokens";
+import { getAppUrl } from "@/lib/url";
+import { getReminderEmailsEnabled } from "@/lib/alerts/queries";
 import { SignOutButton } from "./_components/SignOutButton";
 import { UnlinkButton } from "./_components/UnlinkButton";
 import { RemoveCardButton } from "@/components/RemoveCardButton";
 import { AnniversaryEditor } from "./_components/AnniversaryEditor";
 import { CardTypeEditor } from "./_components/CardTypeEditor";
+import { ClaudeAccess } from "./_components/ClaudeAccess";
+import { ReminderEmailToggle } from "./_components/ReminderEmailToggle";
+import { SyncNowButton } from "./_components/SyncNowButton";
 import {
   CreditCard,
   Link2,
+  Mail,
   User,
   LogOut,
   Plus,
@@ -21,10 +28,19 @@ import { ReauthButton } from "@/components/ReauthButton";
 export default async function SettingsPage() {
   const user = await requireAuth();
 
-  const [connections, cardProfilesList] = await Promise.all([
+  const [connections, cardProfilesList, claudeToken, reminderEmails] = await Promise.all([
     getPlaidConnectionStatus(user.id!),
     getCardProfiles(user.id!),
+    getApiTokenInfo(user.id!),
+    getReminderEmailsEnabled(user.id!),
   ]);
+
+  const shortDate = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const claudeTokenStatus = claudeToken
+    ? `Created ${shortDate(claudeToken.createdAt)} · ${
+        claudeToken.lastUsedAt ? `last used ${shortDate(claudeToken.lastUsedAt)}` : "never used"
+      }`
+    : null;
 
   const allCardTypes = getAllCardDefinitions().map((c) => ({
     id: c.id,
@@ -32,7 +48,7 @@ export default async function SettingsPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-[960px] px-4 pt-8 pb-32 md:px-8">
+    <div className="pt-6 pb-8">
       {/* Your Cards */}
       <section>
         <div className="mb-4 flex items-center justify-between">
@@ -125,6 +141,19 @@ export default async function SettingsPage() {
                           <span>&middot;&middot;&middot;&middot; {cp.accountMask}</span>
                         </>
                       )}
+                      {!cp.connectionId && (
+                        <>
+                          <span>&middot;</span>
+                          <span>Not linked</span>
+                          <span>&middot;</span>
+                          <Link
+                            href="/onboarding?link=1"
+                            className="text-[var(--color-accent-cyan)] transition-colors hover:text-[var(--text-primary)]"
+                          >
+                            Link bank
+                          </Link>
+                        </>
+                      )}
                       <span>&middot;</span>
                       <span>
                         {cp.annualFee > 0 ? `$${cp.annualFee}/yr` : "$0 fee"}
@@ -195,7 +224,7 @@ export default async function SettingsPage() {
                     ? "border-b border-[var(--border-subtle)]"
                     : ""
                 }`}
-                style={{ gridTemplateColumns: "1fr auto auto" }}
+                style={{ gridTemplateColumns: "1fr auto auto auto" }}
               >
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-[var(--text-primary)]">
@@ -242,6 +271,8 @@ export default async function SettingsPage() {
                       : "DISCONNECTED"}
                 </span>
 
+                {conn.status === "active" && <SyncNowButton connectionId={conn.id} />}
+
                 {conn.status === "needs_reauth" && (
                   <ReauthButton
                     connectionId={conn.id}
@@ -258,6 +289,17 @@ export default async function SettingsPage() {
             ))
           )}
         </div>
+      </section>
+
+      {/* Claude */}
+      <section className="mt-10">
+        <h2
+          className="mb-4 text-lg font-bold text-[var(--text-primary)]"
+          style={{ fontFamily: "var(--font-display)" }}
+        >
+          Claude
+        </h2>
+        <ClaudeAccess tokenStatus={claudeTokenStatus} endpoint={`${getAppUrl()}/api/mcp`} />
       </section>
 
       {/* Account */}
@@ -307,6 +349,32 @@ export default async function SettingsPage() {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Weekly reminder email row */}
+          <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[var(--border-subtle)]">
+            <div className="flex items-center gap-3">
+              <div
+                className="flex shrink-0 items-center justify-center rounded-[10px]"
+                style={{
+                  width: 36,
+                  height: 36,
+                  background: "rgba(34,211,238,0.06)",
+                  border: "1px solid rgba(34,211,238,0.12)",
+                }}
+              >
+                <Mail size={18} strokeWidth={1.75} style={{ color: "var(--color-accent-cyan)" }} />
+              </div>
+              <div>
+                <div className="text-sm font-semibold text-[var(--text-primary)]">
+                  Weekly reminder email
+                </div>
+                <div className="text-[11px] text-[var(--text-secondary)]">
+                  Mondays, only when a credit is about to go unused
+                </div>
+              </div>
+            </div>
+            <ReminderEmailToggle enabled={reminderEmails} />
           </div>
 
           {/* Sign out row */}

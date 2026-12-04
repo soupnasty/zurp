@@ -19,9 +19,11 @@
     "@anthropic-ai/sdk": "^0.116.0",
     "@auth/drizzle-adapter": "^1.11.1",
     "@fontsource/space-mono": "^5.2.9",
+    "@modelcontextprotocol/server": "^2.4.0",
     "@neondatabase/serverless": "^1.0.2",
     "@react-email/components": "^1.0.7",
     "@vercel/analytics": "^1.6.1",
+    "@vercel/schedules": "^0.0.3",
     "drizzle-orm": "^0.45.1",
     "jose": "^6.2.8",
     "lucide-react": "^0.563.0",
@@ -33,7 +35,8 @@
     "react-plaid-link": "^4.1.1",
     "resend": "^6.9.1",
     "rollup": "^4.57.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

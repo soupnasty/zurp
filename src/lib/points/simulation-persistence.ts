@@ -43,7 +43,8 @@ export async function computeAndPersistSimulations(
     where: eq(schema.cardProfiles.id, cardProfileId),
     columns: { plaidConnectionId: true },
   });
-  if (!cardProfile) return;
+  // No bank link (card added by hand) means no transactions to simulate.
+  if (!cardProfile?.plaidConnectionId) return;
 
   const [overrides, llmClassifications] = await Promise.all([
     getCategoryOverridesMap(userId),

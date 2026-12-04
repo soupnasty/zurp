@@ -38,7 +38,8 @@ export async function computeAndPersistPointsSummary(
     where: eq(schema.cardProfiles.id, cardProfileId),
     columns: { plaidConnectionId: true },
   });
-  if (!cardProfile) return;
+  // No bank link (card added by hand) means no transactions to earn on.
+  if (!cardProfile?.plaidConnectionId) return;
 
   const config = getEarnConfig(cardType);
   if (!config) return;

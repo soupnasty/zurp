@@ -5,6 +5,7 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { detectCardWithFallback } from "@/lib/cards/detect";
+import { attachOrCreateCardProfile } from "@/lib/card-profiles";
 
 export async function POST(request: Request) {
   try {
@@ -63,16 +64,11 @@ export async function POST(request: Request) {
     let cardProfileId: string | null = null;
 
     if (detectedCard) {
-      const [cardProfile] = await db
-        .insert(schema.cardProfiles)
-        .values({
-          userId: session.user.id,
-          plaidConnectionId: connection.id,
-          cardType: detectedCard.cardId,
-          isActive: true,
-          anniversarySource: "pending",
-        })
-        .returning();
+      const cardProfile = await attachOrCreateCardProfile(
+        session.user.id,
+        connection.id,
+        detectedCard.cardId
+      );
       cardProfileId = cardProfile.id;
     }
 

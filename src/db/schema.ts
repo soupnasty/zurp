@@ -23,6 +23,8 @@ export const users = pgTable("users", {
   email: text("email").unique().notNull(),
   emailVerified: timestamp("email_verified", { mode: "date" }),
   image: text("image"),
+  // Opt-in to the weekly reminder email (Settings). Off until the user turns it on.
+  reminderEmails: boolean("reminder_emails").notNull().default(false),
   lastActive: timestamp("last_active", { mode: "date" })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -158,8 +160,9 @@ export const cardProfiles = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    // Null for a card added by hand: benefits and deadlines work without a
+    // bank link; only transaction-based features need one.
     plaidConnectionId: text("plaid_connection_id")
-      .notNull()
       .references(() => plaidConnections.id, { onDelete: "cascade" }),
     cardType: text("card_type").notNull(), // e.g. "chase_sapphire_reserve"
     cardLabel: text("card_label"), // optional user-defined label
@@ -189,6 +192,9 @@ export const transactions = pgTable(
     plaidConnectionId: text("plaid_connection_id")
       .notNull()
       .references(() => plaidConnections.id, { onDelete: "cascade" }),
+    // Plaid account the transaction posted to. Sync stores only the card
+    // account's transactions; null on rows synced before that filter.
+    accountId: text("account_id"),
     userId: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
@@ -611,6 +617,21 @@ export const benefitPreferences = pgTable(
     ),
   ]
 );
+
+// ── API Tokens (personal access to the MCP endpoint) ──
+// One token per user. Only the SHA-256 hash is stored; the plaintext is
+// shown once, when the token is created in Settings.
+
+export const apiTokens = pgTable("api_tokens", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  createdAt: timestamp("created_at", { mode: "date" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  lastUsedAt: timestamp("last_used_at", { mode: "date" }),
+});
 
 // ── Card Simulations (precomputed comparison data) ──
 

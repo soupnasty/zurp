@@ -5,7 +5,7 @@ import * as schema from "@/db/schema";
 import { eq, and } from "drizzle-orm";
 import { requireAuth } from "@/lib/auth-helpers";
 import { revalidatePath } from "next/cache";
-import { reprocessAllTransactions } from "@/lib/engine/orchestrator";
+import { initializeBenefitUsage, reprocessAllTransactions } from "@/lib/engine/orchestrator";
 import { getCardDefinition } from "@/lib/cards";
 import { isValidCardType } from "@/lib/validation";
 
@@ -20,14 +20,55 @@ export async function removeCardProfile(cardProfileId: string) {
     throw new Error("Unauthorized");
   }
 
-  // Delete the plaid connection — cascades to card profiles, transactions,
-  // matched_tx, benefit_usage, and transaction_flags for this connection
-  await db
-    .delete(schema.plaidConnections)
-    .where(eq(schema.plaidConnections.id, cardProfile.plaidConnectionId));
+  if (cardProfile.plaidConnectionId) {
+    // Delete the plaid connection — cascades to card profiles, transactions,
+    // matched_tx, benefit_usage, and transaction_flags for this connection
+    await db
+      .delete(schema.plaidConnections)
+      .where(eq(schema.plaidConnections.id, cardProfile.plaidConnectionId));
+  } else {
+    // A card added by hand has no connection: delete the profile itself
+    // (cascades to its benefit usage, preferences and overrides).
+    await db.delete(schema.cardProfiles).where(eq(schema.cardProfiles.id, cardProfileId));
+  }
 
   revalidatePath("/settings");
   revalidatePath("/dashboard");
+}
+
+/**
+ * Add a card by hand, with no bank link. Benefits, deadlines and "I used
+ * it" all work; transaction-based features need a link later.
+ */
+export async function addManualCard(cardType: string): Promise<{ cardProfileId: string }> {
+  const user = await requireAuth();
+
+  if (!isValidCardType(cardType)) {
+    throw new Error("Invalid card type");
+  }
+
+  // One profile per card: usage rows are keyed by user and benefit.
+  const existing = await db.query.cardProfiles.findFirst({
+    where: and(
+      eq(schema.cardProfiles.userId, user.id!),
+      eq(schema.cardProfiles.cardType, cardType),
+      eq(schema.cardProfiles.isActive, true)
+    ),
+  });
+  if (existing) return { cardProfileId: existing.id };
+
+  // Benefit rows are the FK target for benefit_usage.
+  await ensureCardSeeded(cardType);
+
+  const [profile] = await db
+    .insert(schema.cardProfiles)
+    .values({ userId: user.id!, cardType, isActive: true, anniversarySource: "pending" })
+    .returning();
+  await initializeBenefitUsage(user.id!, cardType, profile.id, null);
+
+  revalidatePath("/settings");
+  revalidatePath("/dashboard");
+  return { cardProfileId: profile.id };
 }
 
 export async function updateCardType(cardProfileId: string, newCardType: string) {

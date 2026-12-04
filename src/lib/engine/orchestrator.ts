@@ -1,5 +1,5 @@
 import { db } from "@/db";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, gte } from "drizzle-orm";
 import * as schema from "@/db/schema";
 import type { MatcherTransaction, MatchedStatus } from "@/lib/types";
 import { runMatcher } from "./matcher";
@@ -632,6 +632,27 @@ export async function reprocessAllTransactions(cardProfileId: string) {
   // Clear points summary and simulations for this card profile
   await clearPointsSummary(cardProfileId);
   await clearSimulations(cardProfileId);
+
+  if (!connectionId) {
+    // A card added by hand has no transactions to replay, and its usage
+    // exists only because the user marked it. Keep every touched row and
+    // every ended period (the record of what expired); rebuild the open,
+    // untouched ones for the new card type or anniversary.
+    await db
+      .delete(schema.benefitUsage)
+      .where(and(
+        eq(schema.benefitUsage.cardProfileId, cardProfileId),
+        eq(schema.benefitUsage.amountUsed, 0),
+        gte(schema.benefitUsage.cycleEnd, new Date())
+      ));
+    await initializeBenefitUsage(
+      cardProfile.userId,
+      cardProfile.cardType,
+      cardProfileId,
+      cardProfile.anniversaryDate
+    );
+    return;
+  }
 
   // Reset all matched transactions to unmatched
   await db

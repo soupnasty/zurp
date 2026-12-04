@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
-import { eq, and } from "drizzle-orm";
 import { getCardDefinition } from "@/lib/cards";
+import { findCardProfileForBenefit } from "@/lib/card-profiles";
 import { generateAndPersistAlerts } from "@/lib/alerts/orchestrator";
 import { parsePreferenceUpdate } from "@/lib/rewards/preferences";
 import { createRateLimiter } from "@/lib/rate-limiter";
@@ -32,23 +32,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const cardProfile = await db.query.cardProfiles.findFirst({
-      where: and(
-        eq(schema.cardProfiles.userId, userId),
-        eq(schema.cardProfiles.isActive, true)
-      ),
-    });
+    // A row's benefits all sit on one card: the user's card that carries
+    // the first one (they may hold several cards).
+    const body = await request.json().catch(() => null);
+    const firstId: unknown = Array.isArray(body?.benefitIds) ? body.benefitIds[0] : undefined;
+    const cardProfile =
+      typeof firstId === "string" ? await findCardProfileForBenefit(userId, firstId) : null;
     const cardDef = cardProfile ? getCardDefinition(cardProfile.cardType) : undefined;
-    if (!cardProfile || !cardDef) {
-      return NextResponse.json({ error: "No card found" }, { status: 404 });
-    }
 
-    const parsed = parsePreferenceUpdate(
-      await request.json().catch(() => null),
-      new Set(cardDef.benefits.map((b) => b.id))
-    );
+    const parsed = parsePreferenceUpdate(body, new Set(cardDef?.benefits.map((b) => b.id) ?? []));
     if (!parsed.ok) {
       return NextResponse.json({ error: parsed.error }, { status: 400 });
+    }
+    if (!cardProfile) {
+      return NextResponse.json({ error: "No card found" }, { status: 404 });
     }
     const { benefitIds, activated, ...rest } = parsed.update;
     const fields = {

@@ -73,7 +73,7 @@ const walmartPlusDetails: BenefitDetails = {
 
 const resyCreditDetails: BenefitDetails = {
   description:
-    "Up to $100 per quarter in statement credits for purchases made at Resy restaurants or on Resy.com/app. Must enroll before first purchase. Unused credit in one quarter does NOT carry to the next.",
+    "Up to $100 per quarter in statement credits for purchases at qualifying U.S. Resy restaurants. Since August 2026 the venue must show the \"Resy Credit eligible\" badge, and select Tock restaurants also qualify. Must enroll before first purchase. Unused credit in one quarter does NOT carry to the next.",
   howToUse: [
     "Open the Amex app or log in to americanexpress.com",
     "Go to Benefits → find the Resy Credit",
@@ -105,11 +105,11 @@ const lululemonDetails: BenefitDetails = {
 
 const hotelCreditDetails: BenefitDetails = {
   description:
-    "Up to $300 per half-year ($600 annual total) in statement credits for prepaid hotel stays booked through The Hotel Collection or Fine Hotels + Resorts via AmexTravel.com. Two-night minimum stay required.",
+    "Up to $300 per half-year ($600 annual total) in statement credits for prepaid Fine Hotels + Resorts, The Hotel Collection and Airbnb Luxe bookings made through AmexTravel.com or the Amex Travel app (Amex now calls this the $600 Lodging Credit). The Hotel Collection and Airbnb Luxe need a two-night minimum; Fine Hotels + Resorts needs two nights only for bookings from January 1, 2027. The booking must be processed by June 30 or December 31 to count for that half.",
   howToUse: [
     "Go to AmexTravel.com or use the Amex app",
-    "Search for hotels and look for Fine Hotels + Resorts or The Hotel Collection properties",
-    "Book a prepaid stay of at least 2 nights using your Platinum Card",
+    "Search for Fine Hotels + Resorts, The Hotel Collection or Airbnb Luxe properties (Airbnb Luxe needs your Airbnb account linked to your Amex account)",
+    "Book a prepaid stay using your Platinum Card (two nights for The Hotel Collection and Airbnb Luxe; for Fine Hotels + Resorts from 2027)",
     "Statement credit posts automatically after the charge",
   ],
   links: [
@@ -152,10 +152,10 @@ const airlineFeeCreditDetails: BenefitDetails = {
 
 const equinoxDetails: BenefitDetails = {
   description:
-    "Up to $300/year ($25/month) in statement credits toward an Equinox+ digital fitness membership or eligible Equinox club membership fees. Must pay with your Platinum Card.",
+    "Up to $300 per calendar year in statement credits toward an Equinox club membership or Equinox+ digital subscription paid with your Platinum Card. Enrollment required. Amex removed this credit from its public Platinum page on October 22, 2026 without an announcement, so check the Benefits tab of your account to confirm you still have it.",
   howToUse: [
     "Sign up for Equinox or Equinox+ using your Platinum Card",
-    "Statement credits of up to $25/month post automatically",
+    "Statement credits post automatically, up to $300 per calendar year",
     "Applies to Equinox club dues and Equinox+ digital membership",
   ],
   links: [
@@ -194,9 +194,10 @@ const globalEntryDetails: BenefitDetails = {
 
 const ouraDetails: BenefitDetails = {
   description:
-    "Up to $200/year in statement credits toward an Oura Ring purchase or Oura membership fees. Must pay with your Platinum Card.",
+    "Up to $200 per calendar year in statement credits when you buy an Oura Ring at ouraring.com with your Platinum Card. Enrollment required. Membership fees do not qualify.",
   howToUse: [
-    "Purchase an Oura Ring or pay for Oura membership using your Platinum Card",
+    "Enroll in the Oura credit under Benefits in the Amex app or on americanexpress.com",
+    "Buy an Oura Ring at ouraring.com using your Platinum Card",
     "Statement credit posts automatically after the charge",
   ],
   links: [
@@ -216,7 +217,7 @@ export const amexPlatinum: CardDefinition = {
   feeDescriptor: "annual membership fee",
   imageUrl: null,
   isActive: true,
-  lastVerifiedAt: "2026-08-13",
+  lastVerifiedAt: "2026-12-03",
   benefits: [
     // ── Quarterly Resy Credits ($100/quarter × 4) ──
     ...expandCycles(CARD_ID, {
@@ -254,12 +255,12 @@ export const amexPlatinum: CardDefinition = {
       type: "credit", creditAmount: 300,
       merchantPatterns: ["fine hotels", "hotel collection", "amextravel", "amex travel"],
       autoMatchable: false, requiresActivation: false, priority: 15,
-      notes: "Two-night minimum stay required. Book through AmexTravel.com.",
+      notes: "Book prepaid through AmexTravel.com. FHR, The Hotel Collection or Airbnb Luxe. Two-night minimum for THC and Airbnb Luxe; for FHR from 1/1/2027.",
       details: hotelCreditDetails,
       lifestyleKey: "hotel_portal",
     }, [
-      { id: "plat_hotel_credit_h1", cycle: "biannual_h1", name: "Hotel Credit (H1)", description: "Up to $300 in hotel credits via FHR/THC on AmexTravel.com (Jan\u2013Jun)." },
-      { id: "plat_hotel_credit_h2", cycle: "biannual_h2", name: "Hotel Credit (H2)", description: "Up to $300 in hotel credits via FHR/THC on AmexTravel.com (Jul\u2013Dec)." },
+      { id: "plat_hotel_credit_h1", cycle: "biannual_h1", name: "Hotel Credit (H1)", description: "Up to $300 in lodging credits via FHR/THC/Airbnb Luxe on AmexTravel.com (Jan\u2013Jun)." },
+      { id: "plat_hotel_credit_h2", cycle: "biannual_h2", name: "Hotel Credit (H2)", description: "Up to $300 in lodging credits via FHR/THC/Airbnb Luxe on AmexTravel.com (Jul\u2013Dec)." },
     ]),
 
     // ── Semi-annual Saks Credits ($50/half × 2) — DISCONTINUED 7/1/2026 ──
@@ -362,9 +363,10 @@ export const amexPlatinum: CardDefinition = {
       name: "Equinox Credit", icon: "Dumbbell",
       category: "fitness", type: "credit", creditAmount: 300, cycle: "annual_calendar",
       merchantPatterns: ["equinox"],
-      autoMatchable: true, requiresActivation: false, priority: 20,
+      autoMatchable: true, requiresActivation: true, priority: 20,
       description: "Up to $300/year toward Equinox membership.",
-      notes: "Applies to Equinox club dues or Equinox+ digital membership.",
+      // No sunsetDate: removal is unconfirmed (dropped from Amex's public page 10/22/2026, trackers still list it).
+      notes: "Must enroll. Applies to Equinox club dues or Equinox+ digital membership. May be discontinued: absent from Amex's public card page since 10/22/2026.",
       details: equinoxDetails,
       lifestyleKey: "equinox",
     }),
@@ -384,11 +386,35 @@ export const amexPlatinum: CardDefinition = {
       name: "Oura Ring Credit", icon: "Activity",
       category: "fitness", type: "credit", creditAmount: 200, cycle: "annual_calendar",
       merchantPatterns: ["oura"],
-      autoMatchable: true, requiresActivation: false, priority: 20,
-      description: "Up to $200/year toward Oura Ring or membership.",
-      notes: "Covers Oura Ring purchase or ongoing membership fees.",
+      autoMatchable: true, requiresActivation: true, priority: 20,
+      description: "Up to $200/year toward an Oura Ring bought at ouraring.com.",
+      notes: "Must enroll. Ring purchase only, not membership fees.",
       details: ouraDetails,
       lifestyleKey: "oura",
+    }),
+
+    b({
+      id: "plat_airbnb_experiences",
+      name: "Airbnb Experiences Credit", icon: "Compass",
+      category: "travel", type: "credit", creditAmount: 250, cycle: "annual_calendar",
+      merchantPatterns: ["airbnb"],
+      autoMatchable: false, requiresActivation: true, priority: 16,
+      description: "Up to $250/year on Airbnb Experiences, unlocked by an Airbnb Luxe booking through Amex Travel.",
+      notes: "Locked until a prepaid Airbnb Luxe booking made through AmexTravel.com or the Amex Travel app is confirmed; then usable through Dec 31 of that year. Cancelling the Luxe booking can reverse the credit.",
+      details: {
+        description:
+          "Up to $250 per calendar year in statement credits on Airbnb Experiences bought directly from Airbnb. The credit is locked until you make a prepaid Airbnb Luxe booking through AmexTravel.com or the Amex Travel app; once that booking is confirmed, the credit is usable through December 31 of that year. Available since October 22, 2026.",
+        howToUse: [
+          "Link your Airbnb account to your American Express online account",
+          "Book a prepaid Airbnb Luxe stay through AmexTravel.com or the Amex Travel app with your Platinum Card",
+          "After the booking is confirmed, buy Airbnb Experiences at airbnb.com/experiences or in the Airbnb app with your Platinum Card",
+          "Statement credits post automatically, up to $250 per calendar year",
+        ],
+        links: [
+          { label: "Amex \u00D7 Airbnb", url: "https://www.americanexpress.com/en-us/travel/airbnb/" },
+          { label: "Terms", url: "https://www.americanexpress.com/en-us/travel/programs-and-benefits/terms-and-conditions/" },
+        ],
+      },
     }),
 
     // ── Quadrennial ──
