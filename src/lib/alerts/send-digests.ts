@@ -8,6 +8,7 @@ import { ZurpAlertDigestEmail } from "@/emails/zurp-alert-digest";
 import { getCardDefinition } from "@/lib/cards";
 import { initializeBenefitUsage } from "@/lib/engine/orchestrator";
 import { getAppUrl } from "@/lib/url";
+import { isLiveOn } from "@/lib/rewards/types";
 import { generateAndPersistAlerts } from "./orchestrator";
 import { buildAlertDigest } from "./digest";
 
@@ -77,7 +78,23 @@ export async function sendAlertDigests(): Promise<DigestRunResult> {
           p.cardLabel ?? getCardDefinition(p.cardType)?.name ?? "Your card",
         ])
       );
-      const digest = buildAlertDigest(activeAlerts, cardNames, now);
+      // An alert is keyed by display group or benefit id; link it to the
+      // first live benefit under that key, where one tap marks it used.
+      const benefitPage = new Map<string, string>();
+      for (const p of userProfiles) {
+        for (const b of getCardDefinition(p.cardType)?.benefits ?? []) {
+          const key = `${p.id}|${b.displayGroup ?? b.id}`;
+          if (!benefitPage.has(key) && isLiveOn(b, now)) {
+            benefitPage.set(key, `${getAppUrl()}/dashboard/benefit/${b.id}`);
+          }
+        }
+      }
+      const digest = buildAlertDigest(
+        activeAlerts,
+        cardNames,
+        now,
+        (cardProfileId, benefitKey) => benefitPage.get(`${cardProfileId}|${benefitKey}`) ?? null
+      );
       if (!digest) continue;
 
       const html = await render(
