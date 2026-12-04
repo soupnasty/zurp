@@ -125,7 +125,7 @@ verification_tokens      (NextAuth magic link tokens)
 - `cycle` — billing cycle type (`monthly`, `biannual_h1`, `biannual_h2`, `quarterly_q1`, `quarterly_q2`, `quarterly_q3`, `quarterly_q4`, `annual_calendar`, `annual_anniversary`, `quadrennial`, `subscription`)
 - `priority` — matching priority (lower = matched first)
 - `autoMatchable` — whether the engine can auto-match or requires manual confirmation
-- `displayGroup` / `displayGroupName` / `displayGroupIcon` — for grouping sub-credits (e.g., DoorDash's 3 sub-credits appear as one $25/month card in the UI)
+- `displayGroup` / `displayGroupName` / `displayGroupIcon` — for grouping sub-credits (e.g., DoorDash's 3 sub-credits appear as one $35/month card in the UI)
 
 **`card_profiles`** — Links a user to a card with an optional `anniversaryDate` (auto-detected from fee transactions or user-provided).
 
@@ -280,7 +280,7 @@ src/
 │   │   └── __tests__/            #   Unit tests
 │   ├── rewards/                  # Card-year earned / unclaimed / expired math + Rewards query
 │   ├── verdict/                  # Keep/switch decision, reasons, robustness, next steps
-│   ├── alerts/                   # Alert stream (credit reminders, renewal verdict, connections)
+│   ├── alerts/                   # Alert stream (credit reminders, renewal verdict, connections) + weekly email digest
 │   ├── spending/                 # Spending analysis
 │   │   ├── categories.ts         #   Transaction categorization
 │   │   ├── queries.ts            #   Monthly transaction queries
@@ -378,6 +378,7 @@ The handler processes `TRANSACTIONS` webhooks (`INITIAL_UPDATE`, `HISTORICAL_UPD
 | `GET` | `/api/transactions` | Required | Paginated transaction list |
 | `POST` | `/api/insights/dismiss` | Required | Dismiss an insight |
 | `POST` | `/api/insights/impression` | Required | Records an insight impression |
+| `POST` | `/api/schedules/alert-digest` | Vercel scheduler only | Weekly reminder emails for expiring credits (private Vercel Schedules function, see `vercel.json`) |
 
 ## Supported Cards
 

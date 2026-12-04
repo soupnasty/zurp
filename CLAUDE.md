@@ -145,7 +145,7 @@ Pure-function matching engine with no DB dependencies:
 
 ### DoorDash Grouping
 
-DoorDash has 3 separate sub-credits ($5/$10/$10) tracked internally but displayed as a single $25/month card in the UI. Grouping uses `displayGroup`, `displayGroupName`, and `displayGroupIcon` fields on benefits. The `groupBenefits()` function in the dashboard page handles this.
+DoorDash has 3 separate sub-credits ($15/$10/$10; the first was $5 restaurant-only before 10/1/2026) tracked internally but displayed as a single $35/month card in the UI. Grouping uses `displayGroup`, `displayGroupName`, and `displayGroupIcon` fields on benefits. The `groupBenefits()` function in the dashboard page handles this.
 
 ### Insights Engine v3 (`src/lib/insights/`)
 
@@ -239,13 +239,15 @@ Pure card-year math (no DB) behind the Rewards page, plus one server query:
 
 ### Alerts (`src/lib/alerts/`)
 
-Calendar-born alert stream (dedup by `(userId, dedupKey)`, future email source via `emailedAt`). `credit_expiring` follows the lead-time ladder unless the user set a reminder (custom lead days skip the minimum and habit suppression; off/hidden silences it). `renewal_verdict` fires T−30 with the Verdict page's answer. There is no Alerts tab: alerts highlight Rewards rows and drive the Rewards nav badge; Rewards regenerates alerts on view and marks them read.
+Calendar-born alert stream (dedup by `(userId, dedupKey)`; `emailedAt` records the last digest that covered an alert). `credit_expiring` follows the lead-time ladder unless the user set a reminder (custom lead days skip the minimum and habit suppression; off/hidden silences it). `renewal_verdict` fires T−30 with the Verdict page's answer. There is no Alerts tab: alerts highlight Rewards rows and drive the Rewards nav badge; Rewards regenerates alerts on view and marks them read.
+
+**Weekly reminder email** (`send-digests.ts`, `digest.ts`, `src/emails/zurp-alert-digest.tsx`): the `alert-digest` schedule in `vercel.json` (Mondays 10:00 America/New_York) invokes `src/app/api/schedules/alert-digest/route.ts`, a private Vercel Schedules function target (`schedule/v1beta` trigger, no `CRON_SECRET`). Per user it calls `initializeBenefitUsage` for each active card (a new period can start without a sync, and alerts are built from usage rows), regenerates alerts, and sends one digest when any `credit_expiring` or `connection_broken` alert has `emailedAt` null. The digest lists every active credit alert, not only the new ones; all listed alerts are stamped. Escalation or reactivation clears `emailedAt`, so a new stage emails again. `renewal_verdict` is never emailed. `credit-groups.ts` (`buildCreditGroups`, pure) skips credits past their `sunsetDate`, since discontinued credits still get usage rows.
 
 ### Card Registry
 
 Card definitions live in `src/lib/cards/`. Each card file exports a `CardDefinition` with all benefits. The registry at `src/lib/cards/index.ts` aggregates them. `detect.ts` auto-detects card type from Plaid account metadata. To add a new card, create a new file in `src/lib/cards/` and register it in `index.ts`.
 
-Every `CardDefinition` carries `lastVerifiedAt` (ISO date its benefits/fees/rates were last checked against issuer terms — all 30 stamped 2026-08-13; see `docs/audits/zurp-card-audit-2026-08.md`). Update it whenever a card's config is re-verified. Discontinued benefits are never deleted (usage history references their IDs): set a past `sunsetDate` and mark the copy DISCONTINUED — `BenefitDefinition` has no `isActive` field.
+Every `CardDefinition` carries `lastVerifiedAt` (ISO date its benefits/fees/rates were last checked against issuer terms — 28 stamped 2026-08-13, see `docs/audits/zurp-card-audit-2026-08.md`; Sapphire Reserve and Amex Platinum re-verified 2026-12-03). Update it whenever a card's config is re-verified. Discontinued benefits are never deleted (usage history references their IDs): set a past `sunsetDate` and mark the copy DISCONTINUED — `BenefitDefinition` has no `isActive` field.
 
 30 cards: CSR, CSP, CFF, CFU, Amex Gold, Amex Blue Cash Preferred, Amex Platinum, Citi Strata Elite, Citi Strata Premier, Capital One Venture X, Capital One Venture, Robinhood Gold, Bilt Palladium, Amex Blue Cash Everyday, Citi Custom Cash, Citi Double Cash, Discover it Cash Back, US Bank Altitude Connect, Wells Fargo Active Cash, Wells Fargo Autograph Journey, Amex Business Platinum, Apple Card, Capital One SavorOne, Delta SkyMiles Platinum, Hilton Honors Aspire, IHG One Rewards Premier, Chase Ink Business Preferred, Southwest Rapid Rewards Priority, United Explorer, World of Hyatt.
 
@@ -255,7 +257,7 @@ The Chase Freedom Unlimited (`chase-freedom-unlimited.ts`) has 5 benefits (6-mon
 
 The Amex Blue Cash Preferred (`amex-blue-cash-preferred.ts`) has 1 benefit (Disney Streaming Credit $10/mo — individual Disney+/Hulu/ESPN subscriptions qualify). First pure cash-back card in the system — `pointsCurrency: "cash_back"` with fixed 1.0cpp valuation. 6% US supermarkets (capped $6K/yr), 6% streaming (uncapped), 3% ground transit/gas (flights/cruises/car rentals excluded — 1%), 1% base. $95/yr fee. Amex network. No transfer partners. 2.7% FTF.
 
-The Amex Platinum (`amex-platinum.ts`) has 21 benefit records across 5 period types including quarterly (Saks x2 sunset 2026-06-30 — benefit killed 7/1/2026, retained for history; CLEAR credit now $219). It uses `activeMonths` gating for Uber Cash month-specific credits ($15 Jan-Nov, $35 Dec). 5x flights capped at $500K/cal yr.
+The Amex Platinum (`amex-platinum.ts`) has 23 benefit records across 5 period types including quarterly (Saks x2 sunset 2026-06-30 — benefit killed 7/1/2026, retained for history; CLEAR credit now $219; $250 Airbnb Experiences credit added 10/22/2026, locked until an Airbnb Luxe booking via Amex Travel; the hotel credit is now Amex's "$600 Lodging Credit" and covers Airbnb Luxe; Equinox credit left Amex's public page 10/22/2026 — existence unconfirmed, no sunset set). It uses `activeMonths` gating for Uber Cash month-specific credits ($15 Jan-Nov, $35 Dec). 5x flights capped at $500K/cal yr.
 
 The Citi Strata Elite (`citi-strata-elite.ts`) has 2 benefits ($300 hotel credit via Citi Travel portal, Global Entry/TSA PreCheck). Its primary value is in earning rates via the points engine, not statement credits. Citi Nights 6x dining runs Fri–Sat 6PM–6AM ET (overnight window — the calculator's `matchesTimeWindow` supports endHour ≤ startHour wrapping to the next day).
 
@@ -384,7 +386,7 @@ Transaction syncing uses a shared `triggerSync()` function (`src/lib/plaid-sync.
 - **API route** (`POST /api/plaid/sync`) — user-triggered manual sync via dashboard button, with a 24-hour per-connection cooldown
 - **Webhook** (`POST /api/plaid/webhook`) — Plaid pushes `TRANSACTIONS` events (`INITIAL_UPDATE`, `HISTORICAL_UPDATE`, `SYNC_UPDATES_AVAILABLE`) and `ITEM` events (`NEW_ACCOUNTS_AVAILABLE`, `ERROR`, `PENDING_EXPIRATION`)
 
-Webhooks are verified before processing: the `Plaid-Verification` header carries an ES256 JWT signed by Plaid; `src/lib/plaid-webhook-verify.ts` fetches the signing key via `/webhook_verification_key/get`, verifies the JWT, and checks the `request_body_sha256` claim against the raw body. Missing/invalid signatures are rejected with `401`. There is NO cron sync endpoint.
+Webhooks are verified before processing: the `Plaid-Verification` header carries an ES256 JWT signed by Plaid; `src/lib/plaid-webhook-verify.ts` fetches the signing key via `/webhook_verification_key/get`, verifies the JWT, and checks the `request_body_sha256` claim against the raw body. Missing/invalid signatures are rejected with `401`. There is NO scheduled sync: the weekly `alert-digest` schedule only refreshes alerts and sends reminder emails (see Alerts).
 
 Connection health alerts (`src/lib/notifications.ts`) surface stale/reauth/disconnected states as banners in the dashboard.
 
