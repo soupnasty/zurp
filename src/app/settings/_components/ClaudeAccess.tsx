@@ -61,7 +61,7 @@ export function ClaudeAccess({ tokenStatus, endpoint }: ClaudeAccessProps) {
           <div className="min-w-0">
             <div className="text-sm font-semibold text-[var(--text-primary)]">Access token</div>
             <div className="text-[11px] text-[var(--text-secondary)]">
-              {tokenStatus ?? "Lets Claude read your cards and benefits. It cannot change anything."}
+              {tokenStatus ?? "Lets Claude read your cards, benefits and transactions. It cannot change anything."}
             </div>
           </div>
         </div>

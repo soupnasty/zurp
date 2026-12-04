@@ -1,10 +1,12 @@
 import "server-only";
 import { db } from "@/db";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, lt, notInArray, or } from "drizzle-orm";
 import * as schema from "@/db/schema";
 import { getCardDefinition } from "@/lib/cards";
 import { getCardYear } from "@/lib/rewards/card-year";
+import { classifyTransaction } from "@/lib/spending/categories";
 import { buildBenefitStatuses, type BenefitStatus } from "./benefits";
+import { NOT_SPENDING, type SpendingTransaction } from "./spending";
 
 export interface CardBenefits {
   /** Card profile id. */
@@ -79,4 +81,58 @@ export async function loadCards(userId: string, now: Date = new Date()): Promise
       },
     ];
   });
+}
+
+/**
+ * Posted spending transactions from `start` up to (not including) `end`,
+ * newest first. Leaves out pending rows, annual fees, and money movement
+ * (payments, transfers, income). Returns null when `cardId` is not one of
+ * the user's active cards.
+ */
+export async function loadTransactions(
+  userId: string,
+  range: { start: Date; end: Date },
+  cardId?: string
+): Promise<SpendingTransaction[] | null> {
+  const profiles = await db.query.cardProfiles.findMany({
+    where: and(eq(schema.cardProfiles.userId, userId), eq(schema.cardProfiles.isActive, true)),
+  });
+  const card = cardId ? profiles.find((p) => p.id === cardId) : undefined;
+  if (cardId && !card) return null;
+
+  const cardName = new Map<string, string>();
+  const benefitName = new Map<string, string>();
+  for (const p of profiles) {
+    const cardDef = getCardDefinition(p.cardType);
+    cardName.set(p.plaidConnectionId, p.cardLabel ?? cardDef?.name ?? p.cardType);
+    for (const b of cardDef?.benefits ?? []) benefitName.set(b.id, b.name);
+  }
+
+  const t = schema.transactions;
+  const rows = await db.query.transactions.findMany({
+    where: and(
+      eq(t.userId, userId),
+      gte(t.date, range.start),
+      lt(t.date, range.end),
+      eq(t.pending, false),
+      eq(t.isAnnualFee, false),
+      or(isNull(t.plaidCategoryPrimary), notInArray(t.plaidCategoryPrimary, NOT_SPENDING)),
+      card ? eq(t.plaidConnectionId, card.plaidConnectionId) : undefined
+    ),
+    orderBy: desc(t.date),
+    with: { matches: { with: { benefitUsage: { columns: { benefitId: true } } } } },
+  });
+
+  return rows.map((tx) => ({
+    date: day(tx.date),
+    merchant: tx.merchantName,
+    amount: tx.amount,
+    category: classifyTransaction(tx.plaidCategoryPrimary, tx.plaidCategoryDetailed),
+    card: cardName.get(tx.plaidConnectionId) ?? null,
+    credits: tx.matches.map((m) => ({
+      benefitId: m.benefitUsage.benefitId,
+      name: benefitName.get(m.benefitUsage.benefitId) ?? m.benefitUsage.benefitId,
+      applied: m.creditApplied,
+    })),
+  }));
 }
