@@ -281,6 +281,7 @@ src/
 │   ├── rewards/                  # Card-year earned / unclaimed / expired math + Rewards query
 │   ├── verdict/                  # Keep/switch decision, reasons, robustness, next steps
 │   ├── alerts/                   # Alert stream (credit reminders, renewal verdict, connections) + weekly email digest
+│   ├── mcp/                      # MCP server for Claude: token auth, read-only benefit and spending tools
 │   ├── spending/                 # Spending analysis
 │   │   ├── categories.ts         #   Transaction categorization
 │   │   ├── queries.ts            #   Monthly transaction queries
@@ -378,6 +379,7 @@ The handler processes `TRANSACTIONS` webhooks (`INITIAL_UPDATE`, `HISTORICAL_UPD
 | `GET` | `/api/transactions` | Required | Paginated transaction list |
 | `POST` | `/api/insights/dismiss` | Required | Dismiss an insight |
 | `POST` | `/api/insights/impression` | Required | Records an insight impression |
+| `POST` | `/api/mcp` | Personal token (`Authorization: Bearer`) | MCP server for Claude: read-only tools over the caller's cards, benefits and transactions. Token is created in Settings |
 | `POST` | `/api/schedules/alert-digest` | Vercel scheduler only | Weekly reminder emails for expiring credits, sent only to users who opted in under Settings (private Vercel Schedules function, see `vercel.json`) |
 
 ## Supported Cards
