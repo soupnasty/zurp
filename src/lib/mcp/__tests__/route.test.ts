@@ -141,6 +141,8 @@ describe("POST /api/mcp", () => {
     const detail = toolJson(body);
     expect(detail.status).toMatchObject({ remaining: 15 });
     expect(detail.howToUse.length).toBeGreaterThan(0);
+    expect(detail.needToKnow.length).toBeGreaterThan(0);
+    expect(detail.finePrint).toContain("$200");
 
     const missing = await rpc("tools/call", { name: "get_benefit", arguments: { benefit_id: "nope" } });
     expect(missing.body.result.isError).toBe(true);

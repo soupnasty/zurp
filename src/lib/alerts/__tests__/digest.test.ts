@@ -34,7 +34,7 @@ describe("buildAlertDigest", () => {
     expect(buildAlertDigest([alert({ emailedAt: NOW })], CARDS, NOW)).toBeNull();
   });
 
-  it("lists already-emailed credits alongside a new one and covers them all", () => {
+  it("covers already-emailed credits alongside a new one", () => {
     const digest = buildAlertDigest(
       [
         alert({ id: "old", emailedAt: NOW }),
@@ -44,24 +44,68 @@ describe("buildAlertDigest", () => {
       NOW
     )!;
     expect(digest.alertIds.sort()).toEqual(["new", "old"]);
-    expect(digest.cards.map((c) => c.cardName)).toEqual(["Chase Sapphire Reserve", "Amex Platinum"]);
-    expect(digest.subject).toBe("$350 in unused card credits, first resets Dec 31");
+    expect(digest).toMatchObject({
+      subject: "$350 in card credits end Dec 31",
+      headline: "2 credits end in 29 days",
+      summary: "You have $350 unused across 2 cards.",
+      count: 2,
+      total: 350,
+      more: null,
+    });
   });
 
-  it("orders credits by deadline and counts days left from now", () => {
+  it("lists the largest credits first, with name, card and deadline", () => {
     const digest = buildAlertDigest(
       [
-        alert({ id: "later" }),
-        alert({ id: "sooner", title: "Lyft Credit — $10 unused", payload: { remaining: 10 }, expiresAt: new Date(Date.UTC(2026, 11, 10)) }),
+        alert({ id: "small", title: "Lyft Credit — $10 unused", payload: { remaining: 10 } }),
+        alert({ id: "big" }),
       ],
       CARDS,
       NOW
     )!;
-    expect(digest.cards[0].credits).toEqual([
-      { title: "Lyft Credit — $10 unused", endsOn: "Dec 10", daysLeft: 7 },
-      { title: "The Edit Hotel Credit — $250 unused", endsOn: "Dec 31", daysLeft: 29 },
+    expect(digest.credits).toEqual([
+      { name: "The Edit Hotel Credit", cardName: "Chase Sapphire Reserve", amount: 250, endsOn: "Dec 31", daysLeft: 29, url: null },
+      { name: "Lyft Credit", cardName: "Chase Sapphire Reserve", amount: 10, endsOn: "Dec 31", daysLeft: 29, url: null },
     ]);
-    expect(digest.subject).toBe("$260 in unused card credits, first resets Dec 10");
+    expect(digest.summary).toBe("You have $260 unused across one card.");
+  });
+
+  it("names five credits and counts the rest", () => {
+    const amounts = [300, 250, 200, 150, 100, 75, 35];
+    const digest = buildAlertDigest(
+      amounts.map((remaining, i) => alert({ id: `a${i}`, title: `Credit ${i} — $${remaining} unused`, payload: { remaining } })),
+      CARDS,
+      NOW
+    )!;
+    expect(digest.credits.map((c) => c.amount)).toEqual([300, 250, 200, 150, 100]);
+    expect(digest.more).toEqual({ count: 2, amount: 110 });
+    expect(digest.summary).toBe("You have $1,110 unused across one card. The five largest:");
+    expect(digest.headline).toBe("7 credits end in 29 days");
+    expect(digest.alertIds).toHaveLength(7);
+  });
+
+  it("says how many end first when deadlines differ", () => {
+    const digest = buildAlertDigest(
+      [
+        alert({ id: "later" }),
+        alert({ id: "sooner", title: "Lyft Credit — $10 unused", payload: { remaining: 10 }, expiresAt: new Date(Date.UTC(2026, 11, 4)) }),
+      ],
+      CARDS,
+      NOW
+    )!;
+    expect(digest.subject).toBe("$260 in card credits to use, first ends Dec 4");
+    expect(digest.headline).toBe("1 of 2 credits ends tomorrow");
+  });
+
+  it("links each credit to its benefit page", () => {
+    const digest = buildAlertDigest(
+      [alert({ payload: { remaining: 250, benefitKey: "csr_edit_h1" } })],
+      CARDS,
+      NOW,
+      (cardProfileId, key) => `https://zurp.test/${cardProfileId}/${key}`
+    )!;
+    expect(digest.credits[0].url).toBe("https://zurp.test/csr/csr_edit_h1");
+    expect(digest.subject).toBe("A $250 card credit ends Dec 31");
   });
 
   it("leaves renewal verdicts out of the email", () => {
@@ -77,7 +121,8 @@ describe("buildAlertDigest", () => {
       NOW
     )!;
     expect(digest.subject).toBe("Chase connection needs re-authentication");
-    expect(digest.cards).toEqual([]);
+    expect(digest.credits).toEqual([]);
+    expect(digest.count).toBe(0);
     expect(digest.connections).toEqual([{ title: "Chase connection needs re-authentication", body: "Sign in again." }]);
     expect(digest.alertIds).toEqual(["c1"]);
   });

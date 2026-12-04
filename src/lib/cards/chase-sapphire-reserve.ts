@@ -9,6 +9,13 @@ const b = (input: BenefitInput) => defineBenefit(CARD_ID, input);
 const doordashDetails: BenefitDetails = {
   description:
     "Up to $35/month in DoorDash promos: one $15 promo on any qualifying order and two $10 promos on non-restaurant orders (grocery, convenience, retail), each on a separate order. Available through 12/31/2029. If the full promo value isn't used on a single order, the remaining value is forfeited for that promo. Requires DashPass membership (included separately with your Sapphire Reserve).",
+  needToKnow: [
+    "Three promos a month: $15 on any qualifying order, and two $10 promos on non-restaurant orders (grocery, convenience, retail).",
+    "Each promo needs its own order. Any value not used on that order is lost.",
+    "Requires DashPass, which the card includes as a separate benefit.",
+    "The $15 promo was $5 on restaurant orders before October 1, 2026.",
+  ],
+  finePrint: "Up to $35 a month. Offered through December 31, 2029.",
   howToUse: [
     "Download or open the DoorDash app",
     "Add your Sapphire Reserve as the default payment method",
@@ -26,6 +33,11 @@ const doordashDetails: BenefitDetails = {
 const dashPassDetails: BenefitDetails = {
   description:
     "Complimentary DashPass membership ($0 delivery fees, reduced service fees on eligible orders) through DoorDash. DashPass normally costs $9.99/month \u2014 this benefit waives the fee entirely. Activate by 12/31/2029; it then runs until 12/31/2029 or for 12 months, whichever is longer. The primary cardmember and authorized users can each activate.",
+  needToKnow: [
+    "Activate by December 31, 2029. It then runs until that date or for 12 months, whichever is longer.",
+    "The primary cardmember and authorized users can each activate.",
+  ],
+  finePrint: "DashPass normally costs $9.99 a month.",
   howToUse: [
     "Download or open the DoorDash app",
     "Add your Sapphire Reserve as the default payment method",
@@ -42,6 +54,13 @@ const dashPassDetails: BenefitDetails = {
 const editHotelDetails: BenefitDetails = {
   description:
     "Up to $250 per credit ($500 annual total, delivered as two separate $250 statement credits) for prepaid hotel stays booked through The Edit by Chase Travel \u2014 Chase's curated luxury hotel collection of 1,100+ hand-picked properties. Two-night minimum stay required. Book through the Chase travel portal, pay with your Sapphire Reserve, and the credit posts as a statement credit afterward.",
+  needToKnow: [
+    "Two separate $250 credits per calendar year. They can be used at any time of year.",
+    "Each prepaid booking can earn at most one $250 credit.",
+    "Book through The Edit on Chase Travel, prepaid, for at least two nights.",
+    "Pay with your Sapphire Reserve. The credit posts as a statement credit afterward.",
+  ],
+  finePrint: "Up to $250 per prepaid booking, $500 per calendar year.",
   howToUse: [
     "Go to Chase Travel (chase.com/travel or the Chase app)",
     "Search for hotels and look for properties marked with \"The Edit\" badge",
@@ -58,6 +77,12 @@ const editHotelDetails: BenefitDetails = {
 const exclusiveTablesDetails: BenefitDetails = {
   description:
     "Up to $150 per half-year ($300 annual total) in statement credits when dining at restaurants participating in the Sapphire Reserve Exclusive Tables program. The credit is split into two semi-annual periods: up to $150 from January through June, and up to $150 from July through December. The program provides primetime reservations at 400+ curated restaurants in major U.S. cities through the Visa Dining Collection on OpenTable.",
+  needToKnow: [
+    "Automatic when you pay with the card at a participating Exclusive Tables restaurant. No activation is needed.",
+    "Adding your card on OpenTable is only needed to get the reservations, not the credit.",
+    "Split by half-year: up to $150 January to June, and up to $150 July to December.",
+  ],
+  finePrint: "Up to $300 per calendar year at restaurants in the Sapphire Reserve Exclusive Tables program (400+ restaurants in major U.S. cities).",
   howToUse: [
     "Optional: add your Sapphire Reserve to your OpenTable account for Exclusive Tables reservation access",
     "Browse participating restaurants by city",
@@ -74,6 +99,12 @@ const exclusiveTablesDetails: BenefitDetails = {
 const stubhubDetails: BenefitDetails = {
   description:
     "Up to $150 per half-year ($300 annual total) in statement credits for concert, event, and sports tickets purchased on StubHub.com and viagogo.com. The credit is split into two semi-annual periods: up to $150 from January through June, and up to $150 from July through December. Purchases made before activation are NOT eligible.",
+  needToKnow: [
+    "Activate the benefit first. Purchases made before activation do not qualify.",
+    "Buy on StubHub.com, the StubHub app or viagogo.com.",
+    "Split by half-year: up to $150 January to June, and up to $150 July to December.",
+  ],
+  finePrint: "Up to $300 per calendar year. Offered through December 31, 2027.",
   howToUse: [
     "Log in to chase.com or the Chase Mobile app",
     "Go to Benefits (or Offers) and find the StubHub credit",
@@ -91,6 +122,12 @@ const stubhubDetails: BenefitDetails = {
 const appleTvDetails: BenefitDetails = {
   description:
     "Complimentary individual Apple TV subscription for at least 12 months from activation; activate by June 22, 2027. Primary cardmember only. This is a direct subscription waiver (not a statement credit) \u2014 once activated, Apple won't charge you. If you have an existing paid subscription, it will be automatically suspended. Apple One subscribers get a discount on the bundle instead.",
+  needToKnow: [
+    "Activate through Chase by June 22, 2027. It then runs for at least 12 months from activation.",
+    "Primary cardmember only.",
+    "It is a subscription waiver, not a statement credit: once activated, Apple does not charge you.",
+    "An existing paid subscription is suspended automatically. Apple One subscribers get a discount on the bundle instead.",
+  ],
   howToUse: [
     "Open the Chase Mobile app or log in to chase.com",
     "Go to Benefits & Travel \u2192 Card Benefits",
@@ -107,6 +144,12 @@ const appleTvDetails: BenefitDetails = {
 const appleMusicDetails: BenefitDetails = {
   description:
     "Complimentary individual Apple Music subscription for at least 12 months from activation; activate by June 22, 2027. Primary cardmember only. This is a direct subscription waiver (not a statement credit) \u2014 once activated, Apple won't charge you. If you have an existing paid subscription, it will be automatically suspended. Only covers the individual plan, not family or Apple One bundles.",
+  needToKnow: [
+    "Activate through Chase by June 22, 2027. It then runs for at least 12 months from activation.",
+    "Primary cardmember only.",
+    "It is a subscription waiver, not a statement credit: once activated, Apple does not charge you.",
+    "Covers the individual plan only, not family plans or Apple One bundles.",
+  ],
   howToUse: [
     "Open the Chase Mobile app or log in to chase.com",
     "Go to Benefits & Travel \u2192 Card Benefits",
@@ -171,6 +214,12 @@ export const chaseSapphireReserve: CardDefinition = {
       details: {
         description:
           "Up to $300 in automatic statement credits each cardmember anniversary year as reimbursement for travel purchases charged to your card. This is the most flexible travel credit available \u2014 there's no need to book through Chase Travel.",
+        needToKnow: [
+          "Resets on your card anniversary, not on January 1.",
+          "Any travel purchase counts: flights, hotels, car rentals, taxis, rideshares, tolls, parking and transit. You do not need to book through Chase Travel.",
+          "It applies automatically, purchase by purchase, until $300 is reached.",
+        ],
+        finePrint: "Up to $300 per cardmember anniversary year, as statement credits.",
         howToUse: [
           "Use your Sapphire Reserve to pay for any purchase that codes as travel",
           "This includes flights, hotels, car rentals, taxis, rideshares, tolls, parking, campgrounds, cruises, and more",
@@ -211,6 +260,13 @@ export const chaseSapphireReserve: CardDefinition = {
       details: {
         description:
           "A one-time $250 statement credit for prepaid hotel stays at select partner hotels booked through Chase Travel. Available only in 2026. Eligible chains include IHG Hotels & Resorts, Montage Hotels & Resorts, Pendry Hotels & Resorts, Omni Hotels & Resorts, Virgin Hotels, Minor Hotels, and Pan Pacific Hotels and Resorts. Two-night minimum stay required.",
+        needToKnow: [
+          "The prepaid booking must be made by December 31, 2026. The stay itself can be in 2027.",
+          "Eligible chains: IHG, Montage, Pendry, Omni, Virgin Hotels, Minor Hotels and Pan Pacific.",
+          "Two-night minimum, booked through Chase Travel.",
+          "One time only. Chase has not renewed it for 2027.",
+        ],
+        finePrint: "One $250 statement credit, available in 2026 only.",
         howToUse: [
           "Go to Chase Travel (chase.com/travel or the Chase app)",
           "Search for hotels from eligible chains: IHG, Montage, Pendry, Omni, Virgin Hotels, Minor Hotels, or Pan Pacific",
@@ -308,6 +364,12 @@ export const chaseSapphireReserve: CardDefinition = {
       details: {
         description:
           "Up to $10 in monthly in-app Lyft credits, plus 5x total points on all Lyft rides. The credit applies automatically to your first qualifying ride each month. Cannot be used on Wait & Save rides, or bike/scooter rentals.",
+        needToKnow: [
+          "Applies automatically to your first qualifying ride each month.",
+          "Does not work on Wait & Save rides, or on bike and scooter rentals.",
+          "The card also earns 5x total points on Lyft rides.",
+        ],
+        finePrint: "Up to $10 a month in in-app credit. Offered through September 30, 2027.",
         howToUse: [
           "Download or open the Lyft app",
           "Add your Sapphire Reserve as the default payment method",
@@ -335,6 +397,12 @@ export const chaseSapphireReserve: CardDefinition = {
       details: {
         description:
           "Up to $120 in annual statement credits toward Peloton memberships, including All-Access Membership, Rental, App One, App+, Guide, or Strength+. Also earn 10x total points on eligible Peloton equipment/accessory purchases over $150 (up to $5,000 total, through 12/31/2027).",
+        needToKnow: [
+          "Activate the benefit first.",
+          "Covers memberships only: All-Access, Rental, App+, App One, Guide or Strength+.",
+          "Equipment and accessories do not use the credit. Purchases over $150 earn 10x total points instead, with limits.",
+        ],
+        finePrint: "Up to $120 a year. Offered through December 31, 2027.",
         howToUse: [
           "Log in to chase.com or the Chase Mobile app",
           "Go to Benefits & Travel \u2192 Benefits",
@@ -362,6 +430,11 @@ export const chaseSapphireReserve: CardDefinition = {
       details: {
         description:
           "One statement credit of up to $120 every four years to reimburse the application fee for Global Entry ($120), TSA PreCheck ($78\u2013$98), or NEXUS ($50). Only one program per 4-year cycle. The credit covers the primary cardmember or an authorized user.",
+        needToKnow: [
+          "Covers one program per four-year cycle: Global Entry ($120), TSA PreCheck ($78 to $98) or NEXUS ($50).",
+          "Can be used for the primary cardmember or an authorized user.",
+        ],
+        finePrint: "One statement credit of up to $120 every four years, for the application fee.",
         howToUse: [
           "Apply for Global Entry, TSA PreCheck, or NEXUS through the official government site",
           "Pay the application fee with your Sapphire Reserve card",

@@ -46,6 +46,10 @@ export interface TransactionFlag {
 
 export interface BenefitDetails {
   description: string;
+  /** The conditions that trip people up: enrollment, exclusions, deadlines. */
+  needToKnow?: string[];
+  /** Caps and end dates, in one line. */
+  finePrint?: string;
   howToUse: string[];
   links: { label: string; url: string }[];
 }

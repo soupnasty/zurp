@@ -117,7 +117,7 @@ export function buildServer(userId: string): McpServer {
     {
       title: "Get benefit",
       description:
-        "Full detail on one benefit: what it covers, step-by-step how to use it, links, restrictions, and its current status. Use when the user asks how to use or redeem a benefit, or is planning to use one.",
+        "Full detail on one benefit: what it covers, the conditions to know (enrollment, exclusions, deadlines), step-by-step how to use it, the caps in its fine print, links, and its current status. Use when the user asks how to use or redeem a benefit, or is planning a purchase or trip it could cover.",
       inputSchema: z.object({
         benefit_id: z.string().describe("Benefit id from list_benefits."),
       }),
@@ -133,6 +133,8 @@ export function buildServer(userId: string): McpServer {
           status: card.benefits.find((b) => b.id === benefit_id) ?? null,
           name: def.name,
           description: def.details?.description ?? def.description,
+          needToKnow: def.details?.needToKnow ?? [],
+          finePrint: def.details?.finePrint ?? null,
           howToUse: def.details?.howToUse ?? [],
           links: def.details?.links ?? [],
           notes: def.notes,
