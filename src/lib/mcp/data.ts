@@ -4,6 +4,7 @@ import { and, desc, eq, gte, isNull, lt, notInArray, or } from "drizzle-orm";
 import * as schema from "@/db/schema";
 import { getCardDefinition } from "@/lib/cards";
 import { getCardYear } from "@/lib/rewards/card-year";
+import { round2 } from "@/lib/rewards/types";
 import { classifyTransaction } from "@/lib/spending/categories";
 import { buildBenefitStatuses, type BenefitStatus } from "./benefits";
 import { NOT_SPENDING, type SpendingTransaction } from "./spending";
@@ -24,6 +25,8 @@ export interface CardBenefits {
   transactions: { connection: string; lastSynced: string | null };
   /** Date the card's benefit terms were last checked against the issuer. */
   termsVerified: string | null;
+  /** Dollars of credit used in periods that began this calendar year. */
+  usedThisYear: number;
   benefits: BenefitStatus[];
 }
 
@@ -49,6 +52,7 @@ export async function loadCards(userId: string, now: Date = new Date()): Promise
     const cardUsage = usage.filter((u) => u.cardProfileId === p.id);
     const cardPrefs = prefs.filter((x) => x.cardProfileId === p.id);
     const cardYear = getCardYear(p.anniversaryDate, now);
+    const creditIds = new Set(cardDef.benefits.filter((x) => x.type === "credit").map((x) => x.id));
 
     return [
       {
@@ -64,12 +68,18 @@ export async function loadCards(userId: string, now: Date = new Date()): Promise
           lastSynced: p.plaidConnection?.lastSyncedAt?.toISOString() ?? null,
         },
         termsVerified: cardDef.lastVerifiedAt ?? null,
+        usedThisYear: round2(
+          cardUsage
+            .filter((u) => creditIds.has(u.benefitId) && u.cycleStart.getUTCFullYear() === now.getUTCFullYear())
+            .reduce((sum, u) => sum + u.amountUsed, 0)
+        ),
         benefits: buildBenefitStatuses(
           cardDef.benefits,
           {
             usage: cardUsage,
             linked: p.plaidConnection !== null,
             hiddenIds: new Set(cardPrefs.filter((x) => x.hidden).map((x) => x.benefitId)),
+            reminderOffIds: new Set(cardPrefs.filter((x) => x.reminderMode === "off").map((x) => x.benefitId)),
             // On if the user said so, or if it has ever paid out (the Rewards page rule).
             enrolledIds: new Set([
               ...cardPrefs.filter((x) => x.activatedAt).map((x) => x.benefitId),

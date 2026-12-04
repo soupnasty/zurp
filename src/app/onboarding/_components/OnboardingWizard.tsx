@@ -94,10 +94,7 @@ export function OnboardingWizard({ userId, cards, startWithLink = false }: Onboa
   if (mode === "pick") {
     return (
       <div className="flex flex-col gap-4">
-        <div className={panel}>
-          <CardSelection cards={cards} onSelect={handleManualSelect} detectedCardId={null} />
-          {errorLine}
-        </div>
+        {/* Above the list: with 30 cards, anything below it is never seen. */}
         <div className="flex flex-col items-start gap-1 px-1">
           <p className="text-sm text-[var(--text-secondary)]">
             No bank login needed. You mark credits as you use them.
@@ -105,6 +102,10 @@ export function OnboardingWizard({ userId, cards, startWithLink = false }: Onboa
           <button onClick={() => { setError(null); setMode("link"); }} disabled={saving} className={textButton}>
             Or link your card through your bank to track credits automatically
           </button>
+        </div>
+        <div className={panel}>
+          <CardSelection cards={cards} onSelect={handleManualSelect} detectedCardId={null} />
+          {errorLine}
         </div>
       </div>
     );

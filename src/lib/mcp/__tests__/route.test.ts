@@ -21,6 +21,7 @@ const CARD: CardBenefits = {
   cardYear: { start: "2026-03-01", end: "2027-02-28", estimated: false },
   transactions: { connection: "active", lastSynced: "2026-12-04T10:00:00.000Z" },
   termsVerified: "2026-12-03",
+  usedThisYear: 0,
   benefits: [
     {
       id: "plat_uber_cash",
@@ -38,6 +39,8 @@ const CARD: CardBenefits = {
       enrollment: "not_needed",
       tracking: "automatic",
       notForMe: false,
+      markedByUser: false,
+      reminder: "on",
       benefitEnds: null,
       description: "",
     },
