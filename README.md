@@ -378,7 +378,7 @@ The handler processes `TRANSACTIONS` webhooks (`INITIAL_UPDATE`, `HISTORICAL_UPD
 | `GET` | `/api/transactions` | Required | Paginated transaction list |
 | `POST` | `/api/insights/dismiss` | Required | Dismiss an insight |
 | `POST` | `/api/insights/impression` | Required | Records an insight impression |
-| `POST` | `/api/schedules/alert-digest` | Vercel scheduler only | Weekly reminder emails for expiring credits (private Vercel Schedules function, see `vercel.json`) |
+| `POST` | `/api/schedules/alert-digest` | Vercel scheduler only | Weekly reminder emails for expiring credits, sent only to users who opted in under Settings (private Vercel Schedules function, see `vercel.json`) |
 
 ## Supported Cards
 

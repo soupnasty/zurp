@@ -23,6 +23,8 @@ export const users = pgTable("users", {
   email: text("email").unique().notNull(),
   emailVerified: timestamp("email_verified", { mode: "date" }),
   image: text("image"),
+  // Opt-in to the weekly reminder email (Settings). Off until the user turns it on.
+  reminderEmails: boolean("reminder_emails").notNull().default(false),
   lastActive: timestamp("last_active", { mode: "date" })
     .notNull()
     .$defaultFn(() => new Date()),

@@ -18,7 +18,8 @@ export interface DigestRunResult {
 }
 
 /**
- * The weekly reminder run. For every user with a card: make sure the
+ * The weekly reminder run. For every user who opted in (Settings) and
+ * has a card: make sure the
  * current period's credit rows exist (a new month can start without a
  * sync), refresh the alert stream, and email a digest when an alert has
  * not been emailed at its current stage.
@@ -33,9 +34,22 @@ export async function sendAlertDigests(): Promise<DigestRunResult> {
   }
   const resend = new Resend(process.env.AUTH_RESEND_KEY);
 
-  const profiles = await db.query.cardProfiles.findMany({
-    where: eq(schema.cardProfiles.isActive, true),
+  // Opt-in only: nobody is emailed, or has alerts refreshed here, unasked.
+  const optedIn = await db.query.users.findMany({
+    where: eq(schema.users.reminderEmails, true),
+    columns: { id: true, email: true },
   });
+  const emailByUser = new Map(optedIn.map((u) => [u.id, u.email]));
+
+  const profiles =
+    optedIn.length > 0
+      ? await db.query.cardProfiles.findMany({
+          where: and(
+            eq(schema.cardProfiles.isActive, true),
+            inArray(schema.cardProfiles.userId, [...emailByUser.keys()])
+          ),
+        })
+      : [];
   const profilesByUser = new Map<string, typeof profiles>();
   for (const p of profiles) {
     profilesByUser.set(p.userId, [...(profilesByUser.get(p.userId) ?? []), p]);
@@ -66,18 +80,16 @@ export async function sendAlertDigests(): Promise<DigestRunResult> {
       const digest = buildAlertDigest(activeAlerts, cardNames, now);
       if (!digest) continue;
 
-      const user = await db.query.users.findFirst({
-        where: eq(schema.users.id, userId),
-        columns: { email: true },
-      });
-      if (!user) continue;
-
       const html = await render(
-        ZurpAlertDigestEmail({ digest, dashboardUrl: `${getAppUrl()}/dashboard` })
+        ZurpAlertDigestEmail({
+          digest,
+          dashboardUrl: `${getAppUrl()}/dashboard`,
+          settingsUrl: `${getAppUrl()}/settings`,
+        })
       );
       const { error } = await resend.emails.send({
         from: "zurp <noreply@zurp.io>",
-        to: user.email,
+        to: emailByUser.get(userId)!,
         subject: digest.subject,
         html,
       });
