@@ -113,3 +113,12 @@ export async function getRenewalStatus(
     annualFee: cardDef.annualFee,
   };
 }
+
+/** Whether the user opted in to the weekly reminder email. */
+export async function getReminderEmailsEnabled(userId: string): Promise<boolean> {
+  const user = await db.query.users.findFirst({
+    where: eq(schema.users.id, userId),
+    columns: { reminderEmails: true },
+  });
+  return user?.reminderEmails ?? false;
+}

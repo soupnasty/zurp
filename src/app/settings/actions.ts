@@ -80,3 +80,13 @@ export async function revokeClaudeToken() {
   await revokeApiToken(user.id!);
   revalidatePath("/settings");
 }
+
+/** Opt in to (or out of) the weekly reminder email. */
+export async function setReminderEmails(enabled: boolean) {
+  const user = await requireAuth();
+  await db
+    .update(schema.users)
+    .set({ reminderEmails: enabled })
+    .where(eq(schema.users.id, user.id!));
+  revalidatePath("/settings");
+}

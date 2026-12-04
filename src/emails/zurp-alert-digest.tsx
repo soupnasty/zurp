@@ -7,6 +7,7 @@ import {
   Hr,
   Html,
   Img,
+  Link,
   Preview,
   Row,
   Section,
@@ -18,11 +19,13 @@ import type { AlertDigest } from "@/lib/alerts/digest";
 interface ZurpAlertDigestEmailProps {
   digest: AlertDigest;
   dashboardUrl: string;
+  settingsUrl: string;
 }
 
 export const ZurpAlertDigestEmail = ({
   digest,
   dashboardUrl,
+  settingsUrl,
 }: ZurpAlertDigestEmailProps) => (
   <Html>
     <Head />
@@ -75,7 +78,12 @@ export const ZurpAlertDigestEmail = ({
 
         <Text style={footnote}>
           Unused amounts come from your synced transactions. Change or turn
-          off the reminder for any credit on its row in zurp.
+          off the reminder for any credit on its row in zurp. To stop this
+          weekly email,{" "}
+          <Link href={settingsUrl} style={footnoteLink}>
+            turn it off in Settings
+          </Link>
+          .
         </Text>
       </Container>
     </Body>
@@ -209,4 +217,9 @@ const footnote = {
   color: "#64748b",
   textAlign: "center" as const,
   margin: "0",
+};
+
+const footnoteLink = {
+  color: "#94a3b8",
+  textDecoration: "underline",
 };

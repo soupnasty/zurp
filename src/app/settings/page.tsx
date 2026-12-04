@@ -5,15 +5,18 @@ import { getPlaidConnectionStatus, getCardProfiles } from "@/lib/queries";
 import { getAllCardDefinitions } from "@/lib/cards";
 import { getApiTokenInfo } from "@/lib/mcp/tokens";
 import { getAppUrl } from "@/lib/url";
+import { getReminderEmailsEnabled } from "@/lib/alerts/queries";
 import { SignOutButton } from "./_components/SignOutButton";
 import { UnlinkButton } from "./_components/UnlinkButton";
 import { RemoveCardButton } from "@/components/RemoveCardButton";
 import { AnniversaryEditor } from "./_components/AnniversaryEditor";
 import { CardTypeEditor } from "./_components/CardTypeEditor";
 import { ClaudeAccess } from "./_components/ClaudeAccess";
+import { ReminderEmailToggle } from "./_components/ReminderEmailToggle";
 import {
   CreditCard,
   Link2,
+  Mail,
   User,
   LogOut,
   Plus,
@@ -24,10 +27,11 @@ import { ReauthButton } from "@/components/ReauthButton";
 export default async function SettingsPage() {
   const user = await requireAuth();
 
-  const [connections, cardProfilesList, claudeToken] = await Promise.all([
+  const [connections, cardProfilesList, claudeToken, reminderEmails] = await Promise.all([
     getPlaidConnectionStatus(user.id!),
     getCardProfiles(user.id!),
     getApiTokenInfo(user.id!),
+    getReminderEmailsEnabled(user.id!),
   ]);
 
   const shortDate = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -329,6 +333,32 @@ export default async function SettingsPage() {
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Weekly reminder email row */}
+          <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[var(--border-subtle)]">
+            <div className="flex items-center gap-3">
+              <div
+                className="flex shrink-0 items-center justify-center rounded-[10px]"
+                style={{
+                  width: 36,
+                  height: 36,
+                  background: "rgba(34,211,238,0.06)",
+                  border: "1px solid rgba(34,211,238,0.12)",
+                }}
+              >
+                <Mail size={18} strokeWidth={1.75} style={{ color: "var(--color-accent-cyan)" }} />
+              </div>
+              <div>
+                <div className="text-sm font-semibold text-[var(--text-primary)]">
+                  Weekly reminder email
+                </div>
+                <div className="text-[11px] text-[var(--text-secondary)]">
+                  Mondays, only when a credit is about to go unused
+                </div>
+              </div>
+            </div>
+            <ReminderEmailToggle enabled={reminderEmails} />
           </div>
 
           {/* Sign out row */}

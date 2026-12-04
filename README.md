@@ -380,7 +380,7 @@ The handler processes `TRANSACTIONS` webhooks (`INITIAL_UPDATE`, `HISTORICAL_UPD
 | `POST` | `/api/insights/dismiss` | Required | Dismiss an insight |
 | `POST` | `/api/insights/impression` | Required | Records an insight impression |
 | `POST` | `/api/mcp` | Personal token (`Authorization: Bearer`) | MCP server for Claude: read-only tools over the caller's cards and benefits. Token is created in Settings |
-| `POST` | `/api/schedules/alert-digest` | Vercel scheduler only | Weekly reminder emails for expiring credits (private Vercel Schedules function, see `vercel.json`) |
+| `POST` | `/api/schedules/alert-digest` | Vercel scheduler only | Weekly reminder emails for expiring credits, sent only to users who opted in under Settings (private Vercel Schedules function, see `vercel.json`) |
 
 ## Supported Cards
 
