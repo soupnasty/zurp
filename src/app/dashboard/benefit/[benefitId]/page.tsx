@@ -172,7 +172,9 @@ export default async function BenefitPage({ params }: { params: Promise<{ benefi
 
       <Section title="Need to know">
         <ul className={`${body} flex list-disc flex-col gap-2 pl-5`}>
-          {def.notes && <li>{def.notes}</li>}
+          {(def.details?.needToKnow ?? (def.notes ? [def.notes] : [])).map((point) => (
+            <li key={point}>{point}</li>
+          ))}
           {credit && (
             <li>
               {status.tracking === "automatic"
@@ -183,6 +185,12 @@ export default async function BenefitPage({ params }: { params: Promise<{ benefi
           {status.benefitEnds && credit && <li>The issuer offers this benefit through {shortDate(status.benefitEnds)}, {status.benefitEnds.slice(0, 4)}.</li>}
         </ul>
       </Section>
+
+      {def.details?.finePrint && (
+        <Section title="Fine print">
+          <p className="text-[14px] leading-[22px] text-[var(--text-secondary)]">{def.details.finePrint}</p>
+        </Section>
+      )}
 
       {links.length > 0 && (
         <Section title="Links">
