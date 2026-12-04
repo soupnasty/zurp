@@ -612,6 +612,21 @@ export const benefitPreferences = pgTable(
   ]
 );
 
+// ── API Tokens (personal access to the MCP endpoint) ──
+// One token per user. Only the SHA-256 hash is stored; the plaintext is
+// shown once, when the token is created in Settings.
+
+export const apiTokens = pgTable("api_tokens", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  createdAt: timestamp("created_at", { mode: "date" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  lastUsedAt: timestamp("last_used_at", { mode: "date" }),
+});
+
 // ── Card Simulations (precomputed comparison data) ──
 
 export const cardSimulations = pgTable(

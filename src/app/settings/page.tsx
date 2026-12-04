@@ -3,11 +3,14 @@ export const dynamic = "force-dynamic";
 import { requireAuth } from "@/lib/auth-helpers";
 import { getPlaidConnectionStatus, getCardProfiles } from "@/lib/queries";
 import { getAllCardDefinitions } from "@/lib/cards";
+import { getApiTokenInfo } from "@/lib/mcp/tokens";
+import { getAppUrl } from "@/lib/url";
 import { SignOutButton } from "./_components/SignOutButton";
 import { UnlinkButton } from "./_components/UnlinkButton";
 import { RemoveCardButton } from "@/components/RemoveCardButton";
 import { AnniversaryEditor } from "./_components/AnniversaryEditor";
 import { CardTypeEditor } from "./_components/CardTypeEditor";
+import { ClaudeAccess } from "./_components/ClaudeAccess";
 import {
   CreditCard,
   Link2,
@@ -21,10 +24,18 @@ import { ReauthButton } from "@/components/ReauthButton";
 export default async function SettingsPage() {
   const user = await requireAuth();
 
-  const [connections, cardProfilesList] = await Promise.all([
+  const [connections, cardProfilesList, claudeToken] = await Promise.all([
     getPlaidConnectionStatus(user.id!),
     getCardProfiles(user.id!),
+    getApiTokenInfo(user.id!),
   ]);
+
+  const shortDate = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const claudeTokenStatus = claudeToken
+    ? `Created ${shortDate(claudeToken.createdAt)} · ${
+        claudeToken.lastUsedAt ? `last used ${shortDate(claudeToken.lastUsedAt)}` : "never used"
+      }`
+    : null;
 
   const allCardTypes = getAllCardDefinitions().map((c) => ({
     id: c.id,
@@ -258,6 +269,17 @@ export default async function SettingsPage() {
             ))
           )}
         </div>
+      </section>
+
+      {/* Claude */}
+      <section className="mt-10">
+        <h2
+          className="mb-4 text-lg font-bold text-[var(--text-primary)]"
+          style={{ fontFamily: "var(--font-display)" }}
+        >
+          Claude
+        </h2>
+        <ClaudeAccess tokenStatus={claudeTokenStatus} endpoint={`${getAppUrl()}/api/mcp`} />
       </section>
 
       {/* Account */}

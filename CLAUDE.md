@@ -243,6 +243,12 @@ Calendar-born alert stream (dedup by `(userId, dedupKey)`; `emailedAt` records t
 
 **Weekly reminder email** (`send-digests.ts`, `digest.ts`, `src/emails/zurp-alert-digest.tsx`): the `alert-digest` schedule in `vercel.json` (Mondays 10:00 America/New_York) invokes `src/app/api/schedules/alert-digest/route.ts`, a private Vercel Schedules function target (`schedule/v1beta` trigger, no `CRON_SECRET`). Per user it calls `initializeBenefitUsage` for each active card (a new period can start without a sync, and alerts are built from usage rows), regenerates alerts, and sends one digest when any `credit_expiring` or `connection_broken` alert has `emailedAt` null. The digest lists every active credit alert, not only the new ones; all listed alerts are stamped. Escalation or reactivation clears `emailedAt`, so a new stage emails again. `renewal_verdict` is never emailed. `credit-groups.ts` (`buildCreditGroups`, pure) skips credits past their `sunsetDate`, since discontinued credits still get usage rows.
 
+### MCP Server (`src/lib/mcp/`)
+
+Read-only access for Claude at `/api/mcp` (Streamable HTTP, stateless, `@modelcontextprotocol/server` v2 `createMcpHandler`). Auth is a personal token (`Authorization: Bearer zurp_...`) created in Settings → Claude; `api_tokens` holds one row per user with only the SHA-256 hash (`tokens.ts`), and creating a token replaces the old one. The route verifies the token, rate-limits per user, and builds a fresh server scoped to that user (`server.ts`).
+
+Tools: `list_cards`, `list_benefits` (filters: `card_id`, `unused_only`, `expiring_within_days`), `get_benefit` (how-to detail from the card registry). `benefits.ts` (`buildBenefitStatuses`, pure) reports one row per benefit whose period is running now, skipping discontinued and out-of-season records; a credit with no usage row counts as fully unused, so the tools do not depend on a recent sync. `data.ts` loads all of a user's active cards in four queries. Every tool must stay read-only until there is a per-tool permission model. Claude.ai connectors need OAuth, which this does not have yet; the token works with Claude Code (`claude mcp add --transport http ... --header`).
+
 ### Card Registry
 
 Card definitions live in `src/lib/cards/`. Each card file exports a `CardDefinition` with all benefits. The registry at `src/lib/cards/index.ts` aggregates them. `detect.ts` auto-detects card type from Plaid account metadata. To add a new card, create a new file in `src/lib/cards/` and register it in `index.ts`.

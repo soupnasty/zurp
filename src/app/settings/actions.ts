@@ -8,6 +8,7 @@ import { decrypt } from "@/lib/encryption";
 import { plaidClient } from "@/lib/plaid";
 import { revalidatePath } from "next/cache";
 import { reprocessAllTransactions } from "@/lib/engine/orchestrator";
+import { createApiToken, revokeApiToken } from "@/lib/mcp/tokens";
 
 export async function updateAnniversaryDate(
   cardProfileId: string,
@@ -63,5 +64,19 @@ export async function unlinkConnection(connectionId: string) {
     .delete(schema.plaidConnections)
     .where(eq(schema.plaidConnections.id, connectionId));
 
+  revalidatePath("/settings");
+}
+
+/** Create (or replace) the token Claude uses. The plaintext is returned once. */
+export async function createClaudeToken(): Promise<string> {
+  const user = await requireAuth();
+  const token = await createApiToken(user.id!);
+  revalidatePath("/settings");
+  return token;
+}
+
+export async function revokeClaudeToken() {
+  const user = await requireAuth();
+  await revokeApiToken(user.id!);
   revalidatePath("/settings");
 }
