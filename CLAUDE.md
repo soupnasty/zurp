@@ -29,7 +29,16 @@ npm run db:studio    # Open Drizzle Studio
 
 ## Architecture
 
-### Page Philosophy — Two Pages, Two Questions
+### The App Is One Screen (December 2026 pivot)
+
+zurp is a benefit tracker for premium cards: what are my benefits, which have I used, what is about to expire. Trip planning and other reasoning happen in the user's AI model through the MCP server, not in the app, so there are no tabs.
+
+- **Benefits** (`/dashboard`, `BenefitsList`): every benefit on every card in one list, filtered To use / Used / All, soonest deadline first. Built by `buildBenefitsView` (`src/lib/benefits-view.ts`, pure) from `loadCards` (`src/lib/mcp/data.ts`), the same data the MCP tools serve, so the app and Claude cannot disagree.
+- **Benefit page** (`/dashboard/benefit/[benefitId]`): what is left, "I used it" / undo, "Not for me", the reminder switch (the only place reminders are controlled; the list shows a bell-off mark when one is off), then What it is, Activate, How to use, Need to know, Links from the card registry.
+- **Chrome** is `PageShell` (wordmark + Settings link, one 640px column, phone first). `AppShell`, the card selector, Rewards (`RewardsTab`), Verdict, points and Spending are out of the navigation; their code and routes remain (`/dashboard/verdict` still loads by URL). The sections below describe that older code.
+- Manual sync moved to a per-account button in Settings.
+
+### Page Philosophy — Two Pages, Two Questions (older pages, hidden)
 
 The dashboard is two pages for one card. Each has its own question and time window; don't mix them.
 

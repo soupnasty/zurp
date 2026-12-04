@@ -33,6 +33,7 @@ const inputs = (o: Partial<BenefitInputs> = {}): BenefitInputs => ({
   usage: [],
   hiddenIds: new Set(),
   enrolledIds: new Set(),
+  reminderOffIds: new Set(),
   linked: true,
   ...o,
 });
@@ -121,6 +122,15 @@ describe("buildBenefitStatuses", () => {
       { hiddenIds: new Set(["clear"]) }
     );
     expect(row).toMatchObject({ enrollment: "not_confirmed", tracking: "manual", notForMe: true });
+  });
+
+  it("reports reminders turned off and periods the user marked used", () => {
+    const [row] = build([benefit({ id: "lyft", creditAmount: 10 })], {
+      reminderOffIds: new Set(["lyft"]),
+      usage: [{ benefitId: "lyft", periodKey: "2026-12", amountUsed: 10, amountRemaining: 0, manualOverride: true }],
+    });
+    expect(row).toMatchObject({ reminder: "off", markedByUser: true, state: "used" });
+    expect(build([benefit({ id: "lyft" })])[0]).toMatchObject({ reminder: "on", markedByUser: false });
   });
 
   it("treats every benefit on an unlinked card as tracked by hand", () => {

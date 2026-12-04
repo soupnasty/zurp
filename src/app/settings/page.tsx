@@ -13,6 +13,7 @@ import { AnniversaryEditor } from "./_components/AnniversaryEditor";
 import { CardTypeEditor } from "./_components/CardTypeEditor";
 import { ClaudeAccess } from "./_components/ClaudeAccess";
 import { ReminderEmailToggle } from "./_components/ReminderEmailToggle";
+import { SyncNowButton } from "./_components/SyncNowButton";
 import {
   CreditCard,
   Link2,
@@ -47,7 +48,7 @@ export default async function SettingsPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-[960px] px-4 pt-8 pb-32 md:px-8">
+    <div className="pt-6 pb-8">
       {/* Your Cards */}
       <section>
         <div className="mb-4 flex items-center justify-between">
@@ -223,7 +224,7 @@ export default async function SettingsPage() {
                     ? "border-b border-[var(--border-subtle)]"
                     : ""
                 }`}
-                style={{ gridTemplateColumns: "1fr auto auto" }}
+                style={{ gridTemplateColumns: "1fr auto auto auto" }}
               >
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-[var(--text-primary)]">
@@ -269,6 +270,8 @@ export default async function SettingsPage() {
                       ? "REAUTH"
                       : "DISCONNECTED"}
                 </span>
+
+                {conn.status === "active" && <SyncNowButton connectionId={conn.id} />}
 
                 {conn.status === "needs_reauth" && (
                   <ReauthButton

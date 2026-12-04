@@ -47,14 +47,20 @@ export interface BenefitStatus {
   tracking: "automatic" | "manual";
   /** The user marked this benefit "not for me". */
   notForMe: boolean;
+  /** The user marked the running period used by hand (so it can be undone). */
+  markedByUser: boolean;
+  /** `off`: the user turned the expiry reminder off for this benefit. */
+  reminder: "on" | "off";
   /** Last day (YYYY-MM-DD) the issuer offers the benefit, when known. */
   benefitEnds: string | null;
   description: string;
 }
 
 export interface BenefitInputs {
-  usage: { benefitId: string; periodKey: string; amountUsed: number; amountRemaining: number }[];
+  usage: { benefitId: string; periodKey: string; amountUsed: number; amountRemaining: number; manualOverride?: boolean }[];
   hiddenIds: Set<string>;
+  /** Benefits whose expiry reminder the user turned off. */
+  reminderOffIds: Set<string>;
   /** Credits the user turned on or has used; memberships the user activated. */
   enrolledIds: Set<string>;
   /** The card has a bank link, so transactions can show use. */
@@ -91,6 +97,7 @@ export function buildBenefitStatuses(
       enrollment: !b.requiresActivation ? "not_needed" : enrolled ? "confirmed" : "not_confirmed",
       tracking: inputs.linked && b.autoMatchable ? "automatic" : "manual",
       notForMe: inputs.hiddenIds.has(b.id),
+      reminder: inputs.reminderOffIds.has(b.id) ? "off" : "on",
       benefitEnds: b.sunsetDate,
       description: b.description,
     } as const;
@@ -99,6 +106,7 @@ export function buildBenefitStatuses(
       out.push({
         ...base,
         kind: "membership",
+        markedByUser: false,
         state: enrolled ? "active" : "not_activated",
         used: null,
         remaining: null,
@@ -118,6 +126,7 @@ export function buildBenefitStatuses(
     out.push({
       ...base,
       kind: "credit",
+      markedByUser: row?.manualOverride === true && used > 0,
       state: remaining <= 0.005 ? "used" : used > 0 ? "partly_used" : "unused",
       used,
       remaining,
